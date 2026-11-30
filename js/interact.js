@@ -24,6 +24,7 @@ const partMats = PART_NAMES.map((_, i) => flat(i + 1));
 function partAt(x, y) {
   const car = getCurrentCar();
   if (!car) return null;
+  const cam = camera;
 
   if (!car.userData.pickList) {
     const list = [];
@@ -48,14 +49,14 @@ function partAt(x, y) {
 
   try {
     list.forEach(([m, mat]) => { m.material = mat; });
-    camera.setViewOffset(rect.width, rect.height, x - rect.left, y - rect.top, 1, 1);
+    cam.setViewOffset(rect.width, rect.height, x - rect.left, y - rect.top, 1, 1);
     renderer.setRenderTarget(pickTarget);
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
-    renderer.render(car, camera);
+    renderer.render(car, cam);
     renderer.readRenderTargetPixels(pickTarget, 0, 0, 1, 1, pickPixel);
   } finally {
-    camera.clearViewOffset();
+    cam.clearViewOffset();
     renderer.setRenderTarget(prevTarget);
     renderer.setClearColor(prevColor, prevAlpha);
     list.forEach(([m], i) => { m.material = saved[i]; });
@@ -109,7 +110,7 @@ function checkHover() {
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return;
   if (e.buttons) {setHover(false);
-  return;
+    return;
   }
   hoverX = e.clientX;
   hoverY = e.clientY;

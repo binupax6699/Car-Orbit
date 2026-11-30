@@ -30,6 +30,9 @@ const WIRE_IN_REFLECTION = true;
 // parts that can do stuff
 export const PART_NAMES = ['DoorL', 'DoorR', 'HoodF', 'HoodB', 'Arow', 'Roof'];
 
+// materials that can be customized
+export const MAT_NAMES = ['PAINT_1', 'PAINT_2', 'WHEEL_PAINT', 'CALIPER_PAINT', 'TRIM_PAINT_1', 'TRIM_PAINT_2', 'TRIM_PAINT_3', 'TRIM_PAINT_4', 'LETHER_1', 'LETHER_2'];
+
 const IDLE = -0.1;
 const P_START = -0.05;
 const P_END = 1 + BAND + 0.05;
@@ -45,6 +48,7 @@ let swapping = false;
 
 export function getCurrentCar() { return currentCar; }
 export function isSwapping() { return swapping; }
+export function getCarMaterials() { return currentCar?.userData.mats || null; }
 
 const fx = {
   p: { value: IDLE },
@@ -427,6 +431,24 @@ function report(id, v) {
   }
 }
 
+// customizable materials
+function findMaterials(car) {
+  const found = {};
+  const info = {};
+  car.traverse((o) => {
+    if (!o.isMesh || o.userData.isWire) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const mat of mats) {
+      info[mat.name] = { type: mat.type, map: !!mat.map, clearcoat: mat.clearcoat ?? 'none' };
+      if (!MAT_NAMES.includes(mat.name)) continue;
+      const list = (found[mat.name] ||= []);
+      if (!list.includes(mat)) list.push(mat);
+    }
+  });
+  car.userData.mats = found;
+  console.table(info);
+}
+
 async function prepareCar(data) {
   const id = data.id;
   const base = data.file.slice(0, data.file.lastIndexOf('/') + 1);
@@ -439,6 +461,7 @@ async function prepareCar(data) {
   const car = gltf.scene;
   buildParts(car, gltf.animations);
   prepareSolid(car);
+  findMaterials(car);
 
   const box = new THREE.Box3().setFromObject(car);
   const size = box.getSize(new THREE.Vector3());
@@ -558,6 +581,7 @@ export async function loadCar(id, animate = false) {
   fx.p.value = IDLE;
   scene.add(car);
   currentCar = car;
+  window.dispatchEvent(new Event('carchange'));
 
   if (!framed) {
     frameCamera(maxSize);

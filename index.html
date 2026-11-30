@@ -40,9 +40,36 @@
   <button class="menu-action car-close" id="car-close" type="button" aria-label="Close">
     <img src="icons/buttons/x.svg" class="menu-icon default-icon" alt="Close">
   </button>
-</div>>
+</div>
 
-<!-- orby loading bubble-->
+<!-- customs -->
+<button class="menu-action custom-btn" id="custom-btn" type="button" aria-label="Customize" title="Customize">
+  <img src="icons/buttons/settings.svg" class="menu-icon default-icon" alt="Customize">
+  <img src="icons/buttons/settings-filled.svg" class="menu-icon pressed-icon" alt="Customize Active">
+</button>
+
+<div class="custom-panel" id="custom-panel" aria-hidden="true">
+  <div class="custom-list" id="custom-list"></div>
+
+  <button class="menu-action custom-close" id="custom-close" type="button" aria-label="Close">
+    <img src="icons/buttons/x.svg" class="menu-icon default-icon" alt="Close">
+  </button>
+</div>
+
+<!-- section bar -->
+<div class="section-bar" id="section-bar">
+  <span class="section-slider"></span>
+  <button class="section-tab active" data-section="home" type="button">Home</button>
+  <button class="section-tab" data-section="custom" type="button">Custom</button>
+</div>
+
+<!-- fade to black between sections -->
+<div id="fade"></div>
+
+<!-- orby -->
+<div class="orby orby-corner" id="orby-corner" aria-hidden="true"></div>
+
+<!-- orby -->
 <div class="orby orby-top" id="orby-top" aria-hidden="true"></div>
 
 <!-- menu -->

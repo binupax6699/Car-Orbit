@@ -413,3 +413,4 @@ function makeToggle(id) {
 
 export const orbyTop = makeToggle('orby-top');
 export const orbyMain = makeToggle('orby-main');
+export const orbyCorner = makeToggle('orby-corner');

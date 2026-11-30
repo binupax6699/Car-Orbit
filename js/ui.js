@@ -86,5 +86,6 @@ async function selectCar(id) {
 
 carSearch.addEventListener('input', () => renderCars(carSearch.value));
 carClose.addEventListener('click', () => setCarPanel(false));
+window.addEventListener('sectionchange', () => setCarPanel(false));
 
 renderCars();

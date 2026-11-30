@@ -88,13 +88,17 @@ studio.add(buildHexLight(HEX_POWER));
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(studio).texture;
-scene.add(buildHexLight(3));
+
+const hexBars = buildHexLight(3);
+scene.add(hexBars);
 
 // REFLECTIVE FLOOR
-const FLOOR_STRENGTH = 1;
+const FLOOR_STRENGTH = 0.5;
 const FLOOR_TINT = 0x6e6e6e;
-const FLOOR_HEIGHT = 0.015;
+const FLOOR_HEIGHT = -0.015;
 const FLOOR_BLUR = 0.0015;
+
+let floorMesh = null;
 
 export const reflectionHook = { fn: null };
 export function addReflectiveFloor(box) {
@@ -140,6 +144,7 @@ export function addReflectiveFloor(box) {
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(center.x, FLOOR_HEIGHT, center.z);
   scene.add(floor);
+  floorMesh = floor;
 }
 
 
@@ -160,12 +165,18 @@ const composerTarget = new THREE.WebGLRenderTarget(innerWidth, innerHeight, {
 
 export const composer = new EffectComposer(renderer, composerTarget);
 composer.setSize(innerWidth, innerHeight);
-composer.addPass(new RenderPass(scene, camera));
+export const renderPass = new RenderPass(scene, camera);
+composer.addPass(renderPass);
 
 // MOTION BLUR
 const MB_SHUTTER = 1 / 75;
 const MB_MAX = 0.06;
 const MB_SAMPLES = matchMedia('(pointer: coarse)').matches ? 10 : 20;
+
+// Ambient Occlusion
+const AO_STRENGTH = 2;
+const AO_RADIUS = 0.1;
+const AO_SAMPLES = matchMedia('(pointer: coarse)').matches ? 8 : 12;
 
 export const motionHook = { get: null };
 
@@ -224,6 +235,10 @@ const motionPass = new ShaderPass({
     uNear: { value: 0.1 },
     uFar: { value: 100 },
     uStrength: { value: 0 },
+    uProj: { value: new THREE.Matrix4() },
+    uInvProj: { value: new THREE.Matrix4() },
+    uRadius: { value: 0.1 },
+    uAOStrength: { value: AO_STRENGTH },
   },
   vertexShader: `
     varying vec2 vUv;
@@ -239,6 +254,10 @@ const motionPass = new ShaderPass({
     uniform float uUseVel;
     uniform mat4 uInvViewProj;
     uniform mat4 uPrevViewProj;
+    uniform mat4 uProj;
+    uniform mat4 uInvProj;
+    uniform float uRadius;
+    uniform float uAOStrength;
     uniform float uNear;
     uniform float uFar;
     uniform float uStrength;
@@ -249,9 +268,48 @@ const motionPass = new ShaderPass({
       return (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear));
     }
 
+    vec3 viewPos(vec2 uv, float d) {
+      vec4 v = uInvProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+      return v.xyz / v.w;
+    }
+
+    // ambient occlusion from the depth buffer (1 = no shade)
+    float ambientOcclusion(float d0) {
+      vec3 p = viewPos(vUv, d0);
+      vec3 dx = dFdx(p);
+      vec3 dy = dFdy(p);
+      if (d0 >= 1.0 || uAOStrength <= 0.0) return 1.0;
+
+      vec3 n = normalize(cross(dx, dy));
+      vec3 t = normalize(abs(n.y) < 0.99 ? cross(n, vec3(0.0, 1.0, 0.0)) : cross(n, vec3(1.0, 0.0, 0.0)));
+      vec3 b = cross(n, t);
+
+      float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+      float occ = 0.0;
+
+      for (int i = 0; i < ${AO_SAMPLES}; i++) {
+        float h = (float(i) + 0.5) / float(${AO_SAMPLES});
+        float phi = noise * 6.2831853 + float(i) * 2.3999632;
+        float sinT = sqrt(h);
+        vec3 dir = t * cos(phi) * sinT + b * sin(phi) * sinT + n * sqrt(1.0 - h);
+        float len = mix(0.15, 1.0, fract(h * 5.37 + noise));
+        vec3 sp = p + dir * len * uRadius;
+
+        vec4 pr = uProj * vec4(sp, 1.0);
+        vec2 suv = pr.xy / pr.w * 0.5 + 0.5;
+        float sd = texture2D(tDepth, suv).x;
+        float sz = viewPos(suv, sd).z;
+
+        float range = smoothstep(0.0, 1.0, uRadius / max(abs(p.z - sz), 0.0001));
+        if (sz >= sp.z + uRadius * 0.03) occ += range;
+      }
+      return 1.0 - clamp(occ / float(${AO_SAMPLES}) * uAOStrength, 0.0, 1.0);
+    }
+
     void main() {
       vec4 center = texture2D(tDiffuse, vUv);
       float d0 = texture2D(tDepth, vUv).x;
+      float ao = ambientOcclusion(d0);
 
       vec2 vel;
       vec4 ov = texture2D(tVel, vUv);
@@ -269,7 +327,7 @@ const motionPass = new ShaderPass({
       }
 
       float len = length(vel);
-      if (len < 0.0004) { gl_FragColor = center; return; } // barely moving, skip
+      if (len < 0.0004) { gl_FragColor = vec4(center.rgb * ao, center.a); return; } // barely moving, skip
       if (len > ${MB_MAX.toFixed(3)}) vel *= ${MB_MAX.toFixed(3)} / len;
 
       // blur along the movement, only with pixels at a similar depth,
@@ -286,11 +344,11 @@ const motionPass = new ShaderPass({
         sum += texture2D(tDiffuse, uv) * w;
         wsum += w;
       }
-      gl_FragColor = sum / wsum;
+      vec4 blurred = sum / wsum;
+      gl_FragColor = vec4(blurred.rgb * ao, blurred.a);
     }
   `,
 });
-motionPass.enabled = false;
 
 let motionFrame = 0;
 const clearTmp = new THREE.Color();
@@ -384,16 +442,16 @@ function updateMotionBlur() {
     for (let i = 0; i < 16; i++) diff += Math.abs(currViewProj.elements[i] - prevViewProj.elements[i]);
   }
   const partMoving = !!motionHook.get?.();
-  motionPass.enabled = hasPrev && (partMoving || diff > 5e-4);
+  const moving = hasPrev && (partMoving || diff > 5e-4);
 
-  if (motionPass.enabled) {
-    const u = motionPass.uniforms;
-    u.uPrevViewProj.value.copy(prevViewProj);
-    u.uInvViewProj.value.copy(currViewProj).invert();
-    u.uNear.value = camera.near;
-    u.uFar.value = camera.far;
-    u.uStrength.value = MB_SHUTTER / dt;
-  }
+  const u = motionPass.uniforms;
+  u.uPrevViewProj.value.copy(prevViewProj);
+  u.uInvViewProj.value.copy(currViewProj).invert();
+  u.uProj.value.copy(camera.projectionMatrix);
+  u.uInvProj.value.copy(camera.projectionMatrixInverse);
+  u.uNear.value = camera.near;
+  u.uFar.value = camera.far;
+  u.uStrength.value = moving ? MB_SHUTTER / dt : 0;
 
   prevViewProj.copy(currViewProj);
   hasPrev = true;  // need to add to settings (Motion Blur)
@@ -427,7 +485,7 @@ export function frameCamera(carSize, keepView = false) {
   const targetY = carSize * 0.12;
   controls.minDistance = carSize * 0.55;
   controls.maxDistance = carSize * 3;
-  minCameraHeight = carSize * 0.01;
+  minCameraHeight = carSize * 0.03;
 
   if (keepView) {
     camera.position.y += targetY - controls.target.y;
@@ -452,6 +510,7 @@ export function updateCamera() {
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  motionPass.uniforms.uRadius.value = carSize * AO_RADIUS;
   renderer.setSize(innerWidth, innerHeight);
   composer.setSize(innerWidth, innerHeight);
   swapPass.uniforms.resolution.value.set(innerWidth, innerHeight);
