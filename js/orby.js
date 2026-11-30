@@ -4,7 +4,6 @@ export const ORBY_COLORS = [
   '#cc419e',
   '#352fd3',
   '#4b99dd',
-  '#dac88b',
 ];
 
 const BASE_SPEED = 2;
