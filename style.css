@@ -517,12 +517,12 @@ body.section-custom .section-slider {
     position: absolute;
     bottom: 20px;
     right: 20px;
-    width: 260px;
+    width: 272px;
     height: calc(100% - 92px);
-    padding: 10px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     border-radius: var(--radius-card);
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
@@ -562,7 +562,7 @@ body.section-custom .section-slider {
     font-size: 16px;
     height: 28px;
     width: 100%;
-    padding: 0 12px 0 32px;
+    padding: 0 12px 0 34px;
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-pill);
     background: var(--glass-bg);
@@ -590,6 +590,7 @@ body.section-custom .section-slider {
     align-items: flex-start;
     gap: 4px;
     padding: 6px;
+    border-radius: 14px;
     background: none;
     border: 0;
     color: var(--text-soft);
@@ -668,12 +669,12 @@ body.section-custom .car-panel { display: none; }
     position: absolute;
     bottom: 20px;
     right: 20px;
-    width: 25%;
-    min-width: 260px;
+    width: 272px;
     height: calc(100% - 92px);
-    padding: 10px;
+    padding: 12px;
+    display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     background: var(--glass-bg);
     border-radius: var(--radius-card);
     border: 1px solid var(--glass-border);
@@ -736,7 +737,7 @@ body.section-custom .car-panel { display: none; }
     height: 36px;
     padding: 0;
     border: 1px solid var(--glass-border);
-    border-radius: 12px;
+    border-radius: 50px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: border-color var(--time-base) ease, box-shadow var(--time-base) ease;
@@ -751,9 +752,10 @@ body.section-custom .car-panel { display: none; }
 .custom-popup {
     position: absolute;
     top: 72px;
-    right: calc(max(25%, 260px) + 32px);
-    width: 280px;
-    padding: 12px;
+    right: 300px;
+    height: 293px;
+    width: 440px;
+    padding: 15px;
     flex-direction: column;
     gap: 12px;
     border-radius: var(--radius-card);
@@ -784,7 +786,7 @@ body.section-custom .car-panel { display: none; }
 
 .popup-left {
     flex: 1;
-    min-width: 0;
+    width: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -801,7 +803,7 @@ body.section-custom .car-panel { display: none; }
 
 .popup-hexrow input {
     flex: 1;
-    min-width: 0;
+    width: 0;
     height: 28px;
     padding: 0 10px;
     border: 1px solid var(--glass-border);
@@ -862,7 +864,6 @@ body.section-custom .car-panel { display: none; }
     color: var(--text-soft);
 }
 
-/* slider, same look everywhere, filled with the paint color */
 .popup-slider {
     -webkit-appearance: none;
     appearance: none;
@@ -876,10 +877,10 @@ body.section-custom .car-panel { display: none; }
 
 .popup-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 16px;
     border: 0;
-    border-radius: 50%;
+    border-radius: 50px;
     background: #fff;
     box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
 }
@@ -917,8 +918,7 @@ body.section-custom .car-panel { display: none; }
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 6px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 1px rgb(216, 216, 216), 0 0 6px rgba(0, 0, 0, 0.72);
     transform: translateX(-50%);
     pointer-events: none;
 }
@@ -953,10 +953,9 @@ body.section-custom .car-panel { display: none; }
     z-index: 1;
     width: 18px;
     height: 18px;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 6px rgba(0, 0, 0, 0.5);
     transform: translate(-50%, -50%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(216, 216, 216), 0 0 6px rgba(0, 0, 0, 0.72);
     pointer-events: none;
 }
 
@@ -1018,14 +1017,14 @@ body.section-custom .car-panel { display: none; }
         right: 8px;
         bottom: 8px;
         width: calc(100% - 16px);
-        min-width: 0;
-        height: 36%;
+        height: 31%;
         padding: 12px 14px 14px;
         border-radius: 36px;
     }
 
     .custom-popup {
-        top: 72px;
+        height: auto;
+        top: 60px;
         left: 8px;
         right: 8px;
         width: auto;
