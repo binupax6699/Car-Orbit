@@ -432,21 +432,37 @@ function report(id, v) {
 }
 
 // customizable materials
+function upgradeMat(mat) {
+  if (mat.isMeshPhysicalMaterial || !mat.isMeshStandardMaterial) return mat;
+  const phys = new THREE.MeshPhysicalMaterial();
+  THREE.MeshStandardMaterial.prototype.copy.call(phys, mat);
+  phys.defines = { STANDARD: '', PHYSICAL: '' };
+  phys.onBeforeCompile = mat.onBeforeCompile;
+  phys.customProgramCacheKey = mat.customProgramCacheKey;
+  return phys;
+}
+
+// customizable materials
 function findMaterials(car) {
   const found = {};
-  const info = {};
+  const upgraded = new Map();
   car.traverse((o) => {
     if (!o.isMesh || o.userData.isWire) return;
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const isArray = Array.isArray(o.material);
+    const mats = (isArray ? o.material : [o.material]).map((mat) => {
+      if (!MAT_NAMES.includes(mat.name) || mat.name.startsWith('LETHER')) return mat;
+      if (!upgraded.has(mat)) upgraded.set(mat, upgradeMat(mat));
+      return upgraded.get(mat);
+    });
+    o.material = isArray ? mats : mats[0];
+
     for (const mat of mats) {
-      info[mat.name] = { type: mat.type, map: !!mat.map, clearcoat: mat.clearcoat ?? 'none' };
       if (!MAT_NAMES.includes(mat.name)) continue;
       const list = (found[mat.name] ||= []);
       if (!list.includes(mat)) list.push(mat);
     }
   });
   car.userData.mats = found;
-  console.table(info);
 }
 
 async function prepareCar(data) {

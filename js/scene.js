@@ -10,7 +10,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 // RENDERER
 const canvas = document.querySelector('#webgl');
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(innerWidth, innerHeight, false);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); // need to add to settings (PixelRatio)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
@@ -507,11 +507,18 @@ export function updateCamera() {
 }
 
 // RESIZE
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+function onResize() {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (!w || !h) return;
+
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  motionPass.uniforms.uRadius.value = carSize * AO_RADIUS;
-  renderer.setSize(innerWidth, innerHeight);
-  composer.setSize(innerWidth, innerHeight);
-  swapPass.uniforms.resolution.value.set(innerWidth, innerHeight);
-});
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+
+  const q = Math.min(devicePixelRatio, 1);
+  floorMesh?.getRenderTarget().setSize(Math.round(w * q), Math.round(h * q));
+}
+
+new ResizeObserver(onResize).observe(canvas);

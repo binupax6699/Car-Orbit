@@ -9,7 +9,6 @@ const carsBtn = document.getElementById('cars-btn');
 const carPanel = document.getElementById('car-panel');
 const carGrid = document.getElementById('car-grid');
 const carSearch = document.getElementById('car-search');
-const carClose = document.getElementById('car-close');
 
 // open/close the car panel
 function setCarPanel(open) {
@@ -85,7 +84,6 @@ async function selectCar(id) {
 }
 
 carSearch.addEventListener('input', () => renderCars(carSearch.value));
-carClose.addEventListener('click', () => setCarPanel(false));
 window.addEventListener('sectionchange', () => setCarPanel(false));
 
 renderCars();
