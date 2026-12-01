@@ -1,9 +1,9 @@
 export const ORBY_COLORS = [
-  '#e4c57c',
-  '#f1a335',
-  '#cc419e',
-  '#352fd3',
-  '#4b99dd',
+  "#e4c57c",
+  "#f1a335",
+  "#cc419e",
+  "#352fd3",
+  "#4b99dd",
 ];
 
 const BASE_SPEED = 2;
@@ -162,7 +162,7 @@ void main() {
 }`;
 
 function hexToRgb(hex) {
-  const n = parseInt(hex.replace('#', ''), 16);
+  const n = parseInt(hex.replace("#", ""), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
@@ -171,7 +171,8 @@ const smoothstepJs = (e0, e1, x) => {
   return t * t * (3 - 2 * t);
 };
 
-const damp = (cur, to, rate, dt) => cur + (to - cur) * (1 - Math.exp(-rate * dt));
+const damp = (cur, to, rate, dt) =>
+  cur + (to - cur) * (1 - Math.exp(-rate * dt));
 
 function blobPositions(t, pullX, pullY, out) {
   for (let i = 0; i < 6; i++) {
@@ -179,7 +180,8 @@ function blobPositions(t, pullX, pullY, out) {
     const a2 = t * (0.5 + 0.12 * i) + i * 3.35 + 1.1;
     const k = 0.24 + 0.06 * i;
     out[i * 2] = Math.cos(a1) * 0.3 + Math.sin(a1 * 1.65 + i) * 0.1 + pullX * k;
-    out[i * 2 + 1] = Math.sin(a2) * 0.3 + Math.cos(a2 * 1.45 - i) * 0.1 + pullY * k;
+    out[i * 2 + 1] =
+      Math.sin(a2) * 0.3 + Math.cos(a2 * 1.45 - i) * 0.1 + pullY * k;
   }
 }
 
@@ -198,13 +200,17 @@ function clearPointer() {
   pointer.active = false;
 }
 
-window.addEventListener('pointermove', onPointerMove, { passive: true });
-window.addEventListener('pointerdown', onPointerMove, { passive: true });
-window.addEventListener('pointerup', (e) => {
-  if (e.pointerType !== 'mouse') clearPointer();
-}, { passive: true });
-window.addEventListener('pointercancel', clearPointer, { passive: true });
-document.documentElement.addEventListener('mouseleave', clearPointer);
+window.addEventListener("pointermove", onPointerMove, { passive: true });
+window.addEventListener("pointerdown", onPointerMove, { passive: true });
+window.addEventListener(
+  "pointerup",
+  (e) => {
+    if (e.pointerType !== "mouse") clearPointer();
+  },
+  { passive: true },
+);
+window.addEventListener("pointercancel", clearPointer, { passive: true });
+document.documentElement.addEventListener("mouseleave", clearPointer);
 
 const activeOrbs = new Set();
 let rafId = 0;
@@ -221,7 +227,7 @@ function setupGL(gl) {
     gl.shaderSource(s, src);
     gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.error('Orby shader error:', gl.getShaderInfoLog(s));
+      console.error("Orby shader error:", gl.getShaderInfoLog(s));
       gl.deleteShader(s);
       return null;
     }
@@ -238,31 +244,37 @@ function setupGL(gl) {
   gl.attachShader(program, fs);
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error('Orby program link error:', gl.getProgramInfoLog(program));
+    console.error("Orby program link error:", gl.getProgramInfoLog(program));
     return null;
   }
   gl.useProgram(program);
 
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(program, 'a');
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+    gl.STATIC_DRAW,
+  );
+  const loc = gl.getAttribLocation(program, "a");
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   // colors never change, set once
   ORBY_COLORS.forEach((hex, i) => {
-    gl.uniform3fv(gl.getUniformLocation(program, 'uC' + i), hexToRgb(hex));
+    gl.uniform3fv(gl.getUniformLocation(program, "uC" + i), hexToRgb(hex));
   });
   gl.clearColor(0, 0, 0, 0);
 
-  const uPhase = gl.getUniformLocation(program, 'uPhase');
-  const uExcite = gl.getUniformLocation(program, 'uExcite');
-  const uGlint = gl.getUniformLocation(program, 'uGlint');
-  const uPos = gl.getUniformLocation(program, 'uPos');
+  const uPhase = gl.getUniformLocation(program, "uPhase");
+  const uExcite = gl.getUniformLocation(program, "uExcite");
+  const uGlint = gl.getUniformLocation(program, "uGlint");
+  const uPos = gl.getUniformLocation(program, "uPos");
 
   return {
-    resize(px) { gl.viewport(0, 0, px, px); },
+    resize(px) {
+      gl.viewport(0, 0, px, px);
+    },
     render(phase, excite, glint, pos) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(uPhase, phase);
@@ -275,31 +287,37 @@ function setupGL(gl) {
 }
 
 export function createOrby(container) {
-  const noop = { draw() {}, start() {}, stop() {}, setProgress() {}, reset() {} };
+  const noop = {
+    draw() {},
+    start() {},
+    stop() {},
+    setProgress() {},
+    reset() {},
+  };
   if (!container) return noop;
 
-  const canvas = document.createElement('canvas');
-  canvas.className = 'orby-canvas';
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
-  canvas.style.display = 'block';
-  canvas.style.pointerEvents = 'none';
+  const canvas = document.createElement("canvas");
+  canvas.className = "orby-canvas";
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
+  canvas.style.display = "block";
+  canvas.style.pointerEvents = "none";
   container.appendChild(canvas);
 
   // percentage
-  const pct = document.createElement('span');
-  pct.className = 'orby-pct';
-  pct.textContent = '0%';
+  const pct = document.createElement("span");
+  pct.className = "orby-pct";
+  pct.textContent = "0%";
   container.appendChild(pct);
   let target = 0;
   let shown = 0;
-  let lastText = '0%';
+  let lastText = "0%";
 
-  const gl = canvas.getContext('webgl', {
+  const gl = canvas.getContext("webgl", {
     alpha: true,
     premultipliedAlpha: true,
     antialias: false,
-    powerPreference: 'low-power',
+    powerPreference: "low-power",
   });
   const gfx = gl ? setupGL(gl) : null;
 
@@ -318,7 +336,7 @@ export function createOrby(container) {
 
       shown = damp(shown, target, 9, dt);
       if (target - shown < 0.0015) shown = target;
-      const text = Math.round(shown * 100) + '%';
+      const text = Math.round(shown * 100) + "%";
       if (text !== lastText) {
         pct.textContent = text;
         lastText = text;
@@ -326,9 +344,14 @@ export function createOrby(container) {
 
       if (!gfx) return;
 
-      const size = Math.min(container.clientWidth, container.clientHeight) || container.clientWidth;
+      const size =
+        Math.min(container.clientWidth, container.clientHeight) ||
+        container.clientWidth;
       if (!size) return;
-      const px = Math.max(1, Math.round(size * Math.min(window.devicePixelRatio || 1, MAX_DPR)));
+      const px = Math.max(
+        1,
+        Math.round(size * Math.min(window.devicePixelRatio || 1, MAX_DPR)),
+      );
       if (px !== sizePx) {
         sizePx = px;
         canvas.width = px;
@@ -378,11 +401,13 @@ export function createOrby(container) {
       activeOrbs.delete(api);
     },
 
-    setProgress(v) { target = Math.min(1, Math.max(0, v)); },
+    setProgress(v) {
+      target = Math.min(1, Math.max(0, v));
+    },
 
     reset() {
       target = shown = 0;
-      pct.textContent = lastText = '0%';
+      pct.textContent = lastText = "0%";
     },
   };
 
@@ -399,18 +424,20 @@ function makeToggle(id) {
     show() {
       clearTimeout(timer);
       orb.reset();
-      el.classList.add('show');
+      el.classList.add("show");
       orb.start();
     },
     hide() {
-      el.classList.remove('show');
+      el.classList.remove("show");
       clearTimeout(timer);
       timer = setTimeout(() => orb.stop(), 700);
     },
-    setProgress(v) { orb.setProgress(v); },
+    setProgress(v) {
+      orb.setProgress(v);
+    },
   };
 }
 
-export const orbyTop = makeToggle('orby-top');
-export const orbyMain = makeToggle('orby-main');
-export const orbyCorner = makeToggle('orby-corner');
+export const orbyTop = makeToggle("orby-top");
+export const orbyMain = makeToggle("orby-main");
+export const orbyCorner = makeToggle("orby-corner");

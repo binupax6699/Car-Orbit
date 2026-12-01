@@ -1,15 +1,19 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Reflector } from 'three/addons/objects/Reflector.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 
 // RENDERER
-const canvas = document.querySelector('#webgl');
-export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const canvas = document.querySelector("#webgl");
+export const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  powerPreference: "high-performance",
+});
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); // need to add to settings (PixelRatio)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -37,16 +41,16 @@ function buildHexLight(power) {
   for (let c = 0; c < HEX_COLUMNS; c++) {
     for (let row = 0; row < HEX_ROWS; row++) {
       const cx = c * stepX;
-      const cy = row * stepY + (c % 2) * stepY / 2;
+      const cy = row * stepY + ((c % 2) * stepY) / 2;
       for (let k = 0; k < 6; k++) {
-        const a1 = k * Math.PI / 3;
-        const a2 = (k + 1) * Math.PI / 3;
+        const a1 = (k * Math.PI) / 3;
+        const a2 = ((k + 1) * Math.PI) / 3;
         const p1 = [cx + R * Math.cos(a1), cy + R * Math.sin(a1)];
         const p2 = [cx + R * Math.cos(a2), cy + R * Math.sin(a2)];
         const key = [p1, p2]
-          .map(p => Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000))
+          .map((p) => Math.round(p[0] * 1000) + "," + Math.round(p[1] * 1000))
           .sort()
-          .join('|');
+          .join("|");
         edges.set(key, [p1, p2]);
       }
     }
@@ -56,7 +60,9 @@ function buildHexLight(power) {
   const offsetY = ((HEX_ROWS - 1) * stepY + stepY / 2) / 2;
 
   const geometry = new THREE.PlaneGeometry(1, HEX_TUBE);
-  const material = new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(power) });
+  const material = new THREE.MeshBasicMaterial({
+    color: new THREE.Color().setScalar(power),
+  });
   const mesh = new THREE.InstancedMesh(geometry, material, edges.size);
   mesh.frustumCulled = false;
   const dummy = new THREE.Object3D();
@@ -65,7 +71,11 @@ function buildHexLight(power) {
   for (const [p1, p2] of edges.values()) {
     const dx = p2[0] - p1[0];
     const dy = p2[1] - p1[1];
-    dummy.position.set((p1[0] + p2[0]) / 2 - offsetX, (p1[1] + p2[1]) / 2 - offsetY, 0);
+    dummy.position.set(
+      (p1[0] + p2[0]) / 2 - offsetX,
+      (p1[1] + p2[1]) / 2 - offsetY,
+      0,
+    );
     dummy.rotation.z = Math.atan2(dy, dx);
     dummy.scale.set(Math.hypot(dx, dy) + HEX_TUBE * 0.55, 1, 1);
     dummy.updateMatrix();
@@ -105,32 +115,40 @@ export function addReflectiveFloor(box) {
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
   const quality = Math.min(devicePixelRatio, 1);
-  
-  const floorSizeMultiplier = 2; 
-  const floor = new Reflector(new THREE.PlaneGeometry(size.x * floorSizeMultiplier, size.z * floorSizeMultiplier), {
-    textureWidth: Math.round(innerWidth * quality),
-    textureHeight: Math.round(innerHeight * quality),
-    color: FLOOR_TINT,
-    clipBias: 0.0001,
-  });
+
+  const floorSizeMultiplier = 2;
+  const floor = new Reflector(
+    new THREE.PlaneGeometry(
+      size.x * floorSizeMultiplier,
+      size.z * floorSizeMultiplier,
+    ),
+    {
+      textureWidth: Math.round(innerWidth * quality),
+      textureHeight: Math.round(innerHeight * quality),
+      color: FLOOR_TINT,
+      clipBias: 0.0001,
+    },
+  );
 
   floor.camera.minDistance = 0.001;
   const originalOnBeforeRender = floor.onBeforeRender;
   floor.onBeforeRender = function (renderer, scene, camera) {
-  reflectionHook.fn?.(true);
-  originalOnBeforeRender.call(this, renderer, scene, camera);
-  reflectionHook.fn?.(false);
-};
+    reflectionHook.fn?.(true);
+    originalOnBeforeRender.call(this, renderer, scene, camera);
+    reflectionHook.fn?.(false);
+  };
 
   floor.material.transparent = true;
   floor.material.fragmentShader = floor.material.fragmentShader.replace(
-    'gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );',
-    'gl_FragColor = vec4( blendOverlay( base.rgb, color ), ' + FLOOR_STRENGTH.toFixed(2) + ' );'
+    "gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );",
+    "gl_FragColor = vec4( blendOverlay( base.rgb, color ), " +
+      FLOOR_STRENGTH.toFixed(2) +
+      " );",
   );
   floor.material.needsUpdate = true;
 
   floor.material.fragmentShader = floor.material.fragmentShader.replace(
-    'vec4 base = texture2DProj( tDiffuse, vUv );',
+    "vec4 base = texture2DProj( tDiffuse, vUv );",
     `vec4 base = vec4(0.0);
      vec2 uv = vUv.xy / vUv.w;
      for (int x = -2; x <= 2; x++) {
@@ -138,7 +156,7 @@ export function addReflectiveFloor(box) {
          base += texture2D(tDiffuse, uv + vec2(float(x), float(y)) * ${FLOOR_BLUR.toFixed(4)});
        }
      }
-     base /= 25.0;`
+     base /= 25.0;`,
   );
 
   floor.rotation.x = -Math.PI / 2;
@@ -147,13 +165,17 @@ export function addReflectiveFloor(box) {
   floorMesh = floor;
 }
 
-
 // CAMERA
-export const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 1000); // need to add to settings (FOV)
+export const camera = new THREE.PerspectiveCamera(
+  45,
+  innerWidth / innerHeight,
+  0.1,
+  1000,
+); // need to add to settings (FOV)
 camera.position.set(6, 2, 8);
 
 // BLOOM
-const BLOOM_STRENGTH = 0.3;  // need to add to settings (Bloom 0.5MAX)
+const BLOOM_STRENGTH = 0.3; // need to add to settings (Bloom 0.5MAX)
 const BLOOM_RADIUS = 1;
 const BLOOM_THRESHOLD = 1;
 
@@ -171,17 +193,19 @@ composer.addPass(renderPass);
 // MOTION BLUR
 const MB_SHUTTER = 1 / 75;
 const MB_MAX = 0.06;
-const MB_SAMPLES = matchMedia('(pointer: coarse)').matches ? 10 : 20;
+const MB_SAMPLES = matchMedia("(pointer: coarse)").matches ? 10 : 20;
 
 // Ambient Occlusion
 const AO_STRENGTH = 2;
 const AO_RADIUS = 0.1;
-const AO_SAMPLES = matchMedia('(pointer: coarse)').matches ? 8 : 12;
+const AO_SAMPLES = matchMedia("(pointer: coarse)").matches ? 8 : 12;
 
 export const motionHook = { get: null };
 
 // velocity of moving parts (alpha 1), everything else is alpha 0
-const velTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+const velTarget = new THREE.WebGLRenderTarget(1, 1, {
+  type: THREE.HalfFloatType,
+});
 
 const velMat = new THREE.ShaderMaterial({
   uniforms: {
@@ -358,16 +382,19 @@ function renderVelocity(renderer, car, w, h) {
   const wires = car.userData.wires || [];
   if (velTarget.width !== w || velTarget.height !== h) velTarget.setSize(w, h);
 
-  velMat.uniforms.uPrevViewProj.value.copy(motionPass.uniforms.uPrevViewProj.value);
+  velMat.uniforms.uPrevViewProj.value.copy(
+    motionPass.uniforms.uPrevViewProj.value,
+  );
 
   const saved = meshes.map((m) => m.material);
   const wireVis = wires.map((x) => x.visible);
   const hidden = [];
-  wires.forEach((x) => { x.visible = false; });
+  wires.forEach((x) => {
+    x.visible = false;
+  });
 
   meshes.forEach((m, i) => {
     if (movers.has(m)) {
-
       if (!m.userData.prevM || m.userData.prevF !== motionFrame - 1) {
         m.userData.prevM = m.matrixWorld.clone();
       }
@@ -377,7 +404,10 @@ function renderVelocity(renderer, car, w, h) {
         material.uniformsNeedUpdate = true;
       };
     } else if (saved[i].transparent) {
-      if (m.visible) { m.visible = false; hidden.push(m); }
+      if (m.visible) {
+        m.visible = false;
+        hidden.push(m);
+      }
     } else {
       m.material = holdMat;
     }
@@ -403,12 +433,22 @@ function renderVelocity(renderer, car, w, h) {
       m.userData.prevF = motionFrame;
     }
   });
-  hidden.forEach((m) => { m.visible = true; });
-  wires.forEach((x, i) => { x.visible = wireVis[i]; });
+  hidden.forEach((m) => {
+    m.visible = true;
+  });
+  wires.forEach((x, i) => {
+    x.visible = wireVis[i];
+  });
 }
 
 const motionRender = motionPass.render.bind(motionPass);
-motionPass.render = (renderer, writeBuffer, readBuffer, deltaTime, maskActive) => {
+motionPass.render = (
+  renderer,
+  writeBuffer,
+  readBuffer,
+  deltaTime,
+  maskActive,
+) => {
   const u = motionPass.uniforms;
   u.tDepth.value = readBuffer.depthTexture;
 
@@ -435,11 +475,15 @@ function updateMotionBlur() {
   motionFrame++;
 
   camera.updateMatrixWorld();
-  currViewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  currViewProj.multiplyMatrices(
+    camera.projectionMatrix,
+    camera.matrixWorldInverse,
+  );
 
   let diff = 0;
   if (hasPrev) {
-    for (let i = 0; i < 16; i++) diff += Math.abs(currViewProj.elements[i] - prevViewProj.elements[i]);
+    for (let i = 0; i < 16; i++)
+      diff += Math.abs(currViewProj.elements[i] - prevViewProj.elements[i]);
   }
   const partMoving = !!motionHook.get?.();
   const moving = hasPrev && (partMoving || diff > 5e-4);
@@ -454,13 +498,14 @@ function updateMotionBlur() {
   u.uStrength.value = moving ? MB_SHUTTER / dt : 0;
 
   prevViewProj.copy(currViewProj);
-  hasPrev = true;  // need to add to settings (Motion Blur)
+  hasPrev = true; // need to add to settings (Motion Blur)
 }
-
 
 export const bloom = new UnrealBloomPass(
   new THREE.Vector2(innerWidth, innerHeight),
-  BLOOM_STRENGTH, BLOOM_RADIUS, BLOOM_THRESHOLD
+  BLOOM_STRENGTH,
+  BLOOM_RADIUS,
+  BLOOM_THRESHOLD,
 );
 composer.addPass(bloom);
 composer.addPass(new OutputPass());

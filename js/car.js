@@ -1,12 +1,20 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { scene, camera, renderer, frameCamera, addReflectiveFloor, reflectionHook, motionHook } from './scene.js';
-import { hideLoading } from './loading.js';
-import { cars } from './cars.js';
-import { orbyTop, orbyMain } from './orby.js';
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import {
+  scene,
+  camera,
+  renderer,
+  frameCamera,
+  addReflectiveFloor,
+  reflectionHook,
+  motionHook,
+} from "./scene.js";
+import { hideLoading } from "./loading.js";
+import { cars } from "./cars.js";
+import { orbyTop, orbyMain } from "./orby.js";
 
-const PLATFORM_URL = 'models/platform.glb';
+const PLATFORM_URL = "models/platform.glb";
 
 // swap look
 const FRONT_IS_POS_Z = true;
@@ -23,22 +31,35 @@ const PRELOAD_AT_LAUNCH = 1;
 const MAX_READY = 6;
 
 // wire cost
-const MOBILE = matchMedia('(pointer: coarse)').matches;
+const MOBILE = matchMedia("(pointer: coarse)").matches;
 const WIRE_TRI_BUDGET = MOBILE ? 150000 : 200000;
 const WIRE_IN_REFLECTION = true;
 
 // parts that can do stuff
-export const PART_NAMES = ['DoorL', 'DoorR', 'HoodF', 'HoodB', 'Arow', 'Roof'];
+export const PART_NAMES = ["DoorL", "DoorR", "HoodF", "HoodB", "Arow", "Roof"];
 
 // materials that can be customized
-export const MAT_NAMES = ['PAINT_1', 'PAINT_2', 'WHEEL_PAINT', 'CALIPER_PAINT', 'TRIM_PAINT_1', 'TRIM_PAINT_2', 'TRIM_PAINT_3', 'TRIM_PAINT_4', 'LETHER_1', 'LETHER_2'];
+export const MAT_NAMES = [
+  "PAINT_1",
+  "PAINT_2",
+  "WHEEL_PAINT",
+  "CALIPER_PAINT",
+  "TRIM_PAINT_1",
+  "TRIM_PAINT_2",
+  "TRIM_PAINT_3",
+  "TRIM_PAINT_4",
+  "LETHER_1",
+  "LETHER_2",
+];
 
 const IDLE = -0.1;
 const P_START = -0.05;
 const P_END = 1 + BAND + 0.05;
 
 const draco = new DRACOLoader();
-draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');
+draco.setDecoderPath(
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/",
+);
 const loader = new GLTFLoader();
 loader.setDRACOLoader(draco);
 
@@ -46,9 +67,15 @@ let currentCar = null;
 let framed = false;
 let swapping = false;
 
-export function getCurrentCar() { return currentCar; }
-export function isSwapping() { return swapping; }
-export function getCarMaterials() { return currentCar?.userData.mats || null; }
+export function getCurrentCar() {
+  return currentCar;
+}
+export function isSwapping() {
+  return swapping;
+}
+export function getCarMaterials() {
+  return currentCar?.userData.mats || null;
+}
 
 const fx = {
   p: { value: IDLE },
@@ -102,8 +129,12 @@ const wireMat = new THREE.ShaderMaterial({
   `,
 });
 
-export function setWireColor(hex) { wireMat.uniforms.uColor.value.set(hex); }
-export function setWireGlow(v) { wireMat.uniforms.uGlow.value = v; }
+export function setWireColor(hex) {
+  wireMat.uniforms.uColor.value.set(hex);
+}
+export function setWireGlow(v) {
+  wireMat.uniforms.uGlow.value = v;
+}
 
 function prepareSolid(car) {
   car.traverse((obj) => {
@@ -120,10 +151,18 @@ function prepareSolid(car) {
         shader.uniforms.uCell = fx.cell;
         shader.uniforms.uJit = fx.jit;
         shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vDWorld;')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+          .replace(
+            "#include <common>",
+            "#include <common>\nvarying vec3 vDWorld;",
+          )
+          .replace(
+            "#include <begin_vertex>",
+            "#include <begin_vertex>\nvDWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;",
+          );
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', `#include <common>
+          .replace(
+            "#include <common>",
+            `#include <common>
             uniform float uP;
             uniform float uMode;
             uniform float uBand;
@@ -131,14 +170,18 @@ function prepareSolid(car) {
             uniform float uCell;
             uniform float uJit;
             varying vec3 vDWorld;
-            ${HASH}`)
-          .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+            ${HASH}`,
+          )
+          .replace(
+            "#include <clipping_planes_fragment>",
+            `#include <clipping_planes_fragment>
             float dS = (vDWorld.z - uZ.x) / (uZ.y - uZ.x);
             float dD = uP - dS + (hash13(floor(vDWorld * uCell)) - 0.5) * uJit;
             if (uMode < 0.5) { if (dD > 0.0) discard; }
-            else { if (dD < uBand) discard; }`);
+            else { if (dD < uBand) discard; }`,
+          );
       };
-      mat.customProgramCacheKey = () => 'dissolve';
+      mat.customProgramCacheKey = () => "dissolve";
       mat.needsUpdate = true;
     }
   });
@@ -157,7 +200,7 @@ function lightGeometry(geo, step) {
     for (let k = 0; k < 3; k++) out[i * 3 + k] = src ? src[t + k] : t + k;
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', pos);
+  g.setAttribute("position", pos);
   g.setIndex(new THREE.BufferAttribute(out, 1));
   g.userData.own = true;
   return g;
@@ -169,14 +212,24 @@ function attachWires(car) {
   car.traverse((o) => {
     if (!o.isMesh || o.userData.isWire) return;
     list.push(o);
-    total += Math.floor((o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3);
+    total += Math.floor(
+      (o.geometry.index
+        ? o.geometry.index.count
+        : o.geometry.attributes.position.count) / 3,
+    );
   });
   const step = Math.max(1, Math.ceil(total / WIRE_TRI_BUDGET));
 
   const wires = [];
   for (const m of list) {
-    const tris = (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
-    const w = new THREE.Mesh(lightGeometry(m.geometry, tris < 3000 ? 1 : step), wireMat);
+    const tris =
+      (m.geometry.index
+        ? m.geometry.index.count
+        : m.geometry.attributes.position.count) / 3;
+    const w = new THREE.Mesh(
+      lightGeometry(m.geometry, tris < 3000 ? 1 : step),
+      wireMat,
+    );
     w.userData.isWire = true;
     w.frustumCulled = false;
     w.renderOrder = 5;
@@ -277,9 +330,13 @@ async function uploadTextures(car, onProgress) {
 
 async function warmUp(car) {
   const meshes = [];
-  car.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  car.traverse((o) => {
+    if (o.isMesh) meshes.push(o);
+  });
   const keep = meshes.map((m) => m.frustumCulled);
-  meshes.forEach((m) => { m.frustumCulled = false; });
+  meshes.forEach((m) => {
+    m.frustumCulled = false;
+  });
   for (const w of car.userData.wires) w.visible = true;
 
   const y = car.position.y;
@@ -291,13 +348,15 @@ async function warmUp(car) {
   car.position.y = y;
 
   for (const w of car.userData.wires) w.visible = false;
-  meshes.forEach((m, i) => { m.frustumCulled = keep[i]; });
+  meshes.forEach((m, i) => {
+    m.frustumCulled = keep[i];
+  });
 }
 
 async function download(url, onProgress) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const total = +res.headers.get('content-length') || 0;
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const total = +res.headers.get("content-length") || 0;
 
   if (!res.body || !total) {
     const buf = await res.arrayBuffer();
@@ -326,51 +385,56 @@ async function download(url, onProgress) {
 
 // open/close parts
 function buildParts(car, animations) {
-    const byPart = {};
-    for (const clip of animations) {
+  const byPart = {};
+  for (const clip of animations) {
     for (const track of clip.tracks) {
-      const raw = track.name.split('.')[0];
-      const node = raw.replace(/\d+$/, '');
-    if (!PART_NAMES.includes(node)) continue;
-    (byPart[node] ||= []).push(track);
-    (car.userData.animNodes ||= []).push(raw);
+      const raw = track.name.split(".")[0];
+      const node = raw.replace(/\d+$/, "");
+      if (!PART_NAMES.includes(node)) continue;
+      (byPart[node] ||= []).push(track);
+      (car.userData.animNodes ||= []).push(raw);
     }
   }
 
-//motion blur
-function motionLists(car) {
-  if (car.userData.meshes) return;
-  const meshes = [];
-  car.traverse((o) => { if (o.isMesh && !o.userData.isWire) meshes.push(o); });
-  const movers = new Set();
-  for (const name of car.userData.animNodes || []) {
-    car.getObjectByName(name)?.traverse((o) => {
-      if (o.isMesh && !o.userData.isWire) movers.add(o);
+  //motion blur
+  function motionLists(car) {
+    if (car.userData.meshes) return;
+    const meshes = [];
+    car.traverse((o) => {
+      if (o.isMesh && !o.userData.isWire) meshes.push(o);
     });
+    const movers = new Set();
+    for (const name of car.userData.animNodes || []) {
+      car.getObjectByName(name)?.traverse((o) => {
+        if (o.isMesh && !o.userData.isWire) movers.add(o);
+      });
+    }
+    car.userData.meshes = meshes;
+    car.userData.movers = movers;
   }
-  car.userData.meshes = meshes;
-  car.userData.movers = movers;
-}
 
-motionHook.get = () => {
-  const car = currentCar;
-  const parts = car?.userData.parts;
-  if (!parts) return null;
-  if (!Object.values(parts).some((p) => p.action.isRunning())) return null;
-  motionLists(car);
-  return car;
-};
+  motionHook.get = () => {
+    const car = currentCar;
+    const parts = car?.userData.parts;
+    if (!parts) return null;
+    if (!Object.values(parts).some((p) => p.action.isRunning())) return null;
+    motionLists(car);
+    return car;
+  };
 
   const names = Object.keys(byPart);
   if (!names.length) {
-    console.warn('No part animations found. Clips:', animations.map((a) => a.name));
+    console.warn(
+      "No part animations found. Clips:",
+      animations.map((a) => a.name),
+    );
     return;
   }
 
   const mixer = new THREE.AnimationMixer(car);
   const parts = {};
   for (const name of names) {
-    const clip = new THREE.AnimationClip(name + '_open', -1, byPart[name]);
+    const clip = new THREE.AnimationClip(name + "_open", -1, byPart[name]);
     const action = mixer.clipAction(clip);
     action.setLoop(THREE.LoopOnce, 1);
     action.clampWhenFinished = true;
@@ -393,7 +457,7 @@ export function togglePart(name) {
   if (!currentCar || swapping) return;
   const part = currentCar.userData.parts?.[name];
   if (!part) {
-    console.warn('No animation for', name);
+    console.warn("No animation for", name);
     return;
   }
   setPartOpen(part, !part.open);
@@ -436,7 +500,7 @@ function upgradeMat(mat) {
   if (mat.isMeshPhysicalMaterial || !mat.isMeshStandardMaterial) return mat;
   const phys = new THREE.MeshPhysicalMaterial();
   THREE.MeshStandardMaterial.prototype.copy.call(phys, mat);
-  phys.defines = { STANDARD: '', PHYSICAL: '' };
+  phys.defines = { STANDARD: "", PHYSICAL: "" };
   phys.onBeforeCompile = mat.onBeforeCompile;
   phys.customProgramCacheKey = mat.customProgramCacheKey;
   return phys;
@@ -450,7 +514,8 @@ function findMaterials(car) {
     if (!o.isMesh || o.userData.isWire) return;
     const isArray = Array.isArray(o.material);
     const mats = (isArray ? o.material : [o.material]).map((mat) => {
-      if (!MAT_NAMES.includes(mat.name) || mat.name.startsWith('LETHER')) return mat;
+      if (!MAT_NAMES.includes(mat.name) || mat.name.startsWith("LETHER"))
+        return mat;
       if (!upgraded.has(mat)) upgraded.set(mat, upgradeMat(mat));
       return upgraded.get(mat);
     });
@@ -467,7 +532,7 @@ function findMaterials(car) {
 
 async function prepareCar(data) {
   const id = data.id;
-  const base = data.file.slice(0, data.file.lastIndexOf('/') + 1);
+  const base = data.file.slice(0, data.file.lastIndexOf("/") + 1);
 
   const buf = await download(data.file, (v) => report(id, v * 0.55));
   report(id, 0.55);
@@ -501,7 +566,9 @@ async function prepareCar(data) {
 
   await uploadTextures(car, (v) => report(id, 0.7 + v * 0.15));
   report(id, 0.85);
-  try { await renderer.compileAsync(car, camera, scene); } catch (e) {}
+  try {
+    await renderer.compileAsync(car, camera, scene);
+  } catch (e) {}
   report(id, 0.93);
   await warmUp(car);
   report(id, 1);
@@ -525,7 +592,10 @@ function ensure(data) {
     prepared.set(data.id, p);
     p.then(
       () => readyIds.add(data.id),
-      () => { prepared.delete(data.id); progress.delete(data.id); }
+      () => {
+        prepared.delete(data.id);
+        progress.delete(data.id);
+      },
     );
   }
   return p;
@@ -560,13 +630,18 @@ export async function loadCar(id, animate = false) {
   }
 
   const needsLoad = animate && !readyIds.has(id);
-  const orbTimer = needsLoad ? setTimeout(() => {
-    swapId = id;
-    orbyTop.show();
-    orbyTop.setProgress(progress.get(id) || 0);
-  }, 200) : 0;
+  const orbTimer = needsLoad
+    ? setTimeout(() => {
+        swapId = id;
+        orbyTop.show();
+        orbyTop.setProgress(progress.get(id) || 0);
+      }, 200)
+    : 0;
 
-  const preparing = ensure(data).then((r) => ({ r }), (err) => ({ err }));
+  const preparing = ensure(data).then(
+    (r) => ({ r }),
+    (err) => ({ err }),
+  );
 
   if (old) {
     await playOut(old);
@@ -581,8 +656,11 @@ export async function loadCar(id, animate = false) {
     orbyTop.hide();
   }
   if (err) {
-    console.error('Car error:', data.file, err);
-    if (old) { await playIn(old); swapping = false; }
+    console.error("Car error:", data.file, err);
+    if (old) {
+      await playIn(old);
+      swapping = false;
+    }
     return false;
   }
 
@@ -597,43 +675,54 @@ export async function loadCar(id, animate = false) {
   fx.p.value = IDLE;
   scene.add(car);
   currentCar = car;
-  window.dispatchEvent(new Event('carchange'));
+  window.dispatchEvent(new Event("carchange"));
 
   if (!framed) {
     frameCamera(maxSize);
     framed = true;
   }
 
-  if (old) { await playIn(car); swapping = false; }
+  if (old) {
+    await playIn(car);
+    swapping = false;
+  }
   evict(id);
   return true;
 }
 
 export async function loadModels() {
   const n = Math.min(PRELOAD_AT_LAUNCH, cars.length);
-  launchIds = ['platform', ...cars.slice(0, n).map((c) => c.id)];
+  launchIds = ["platform", ...cars.slice(0, n).map((c) => c.id)];
 
   const platform = new Promise((resolve) => {
-    loader.load(PLATFORM_URL, (gltf) => {
-      const box = new THREE.Box3().setFromObject(gltf.scene);
-      scene.add(gltf.scene);
-      addReflectiveFloor(box);
-      report('platform', 1);
-      resolve();
-    }, (e) => {
-      if (e.total) report('platform', (e.loaded / e.total) * 0.95);
-    }, (err) => {
-      console.error('Platform error:', PLATFORM_URL, err);
-      report('platform', 1);
-      resolve();
-    });
+    loader.load(
+      PLATFORM_URL,
+      (gltf) => {
+        const box = new THREE.Box3().setFromObject(gltf.scene);
+        scene.add(gltf.scene);
+        addReflectiveFloor(box);
+        report("platform", 1);
+        resolve();
+      },
+      (e) => {
+        if (e.total) report("platform", (e.loaded / e.total) * 0.95);
+      },
+      (err) => {
+        console.error("Platform error:", PLATFORM_URL, err);
+        report("platform", 1);
+        resolve();
+      },
+    );
   });
 
   await Promise.all([loadCar(cars[0].id), platform]);
 
   for (let i = 1; i < n; i++) {
-    try { await ensure(cars[i]); }
-    catch (e) { console.error('Preload error:', cars[i].file, e); }
+    try {
+      await ensure(cars[i]);
+    } catch (e) {
+      console.error("Preload error:", cars[i].file, e);
+    }
   }
 
   launchIds = null;

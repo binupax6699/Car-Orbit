@@ -1,9 +1,9 @@
-import { renderer, composer, updateCamera } from './scene.js';
-import { loadModels, updateCarAnimations } from './car.js';
-import './interact.js';
-import './ui.js';
-import './custom.js';
-import './sections.js';
+import { renderer, composer, updateCamera } from "./scene.js";
+import { loadModels, updateCarAnimations } from "./car.js";
+import "./interact.js";
+import "./ui.js";
+import "./custom.js";
+import "./sections.js";
 
 loadModels();
 
