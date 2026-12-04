@@ -25,6 +25,13 @@ menuBtn.addEventListener("click", () => {
   if (!open) setCarPanel(false);
 });
 
+document.addEventListener("pointerdown", (e) => {
+  if (!nav.classList.contains("menu-open") || nav.contains(e.target)) return;
+  nav.classList.remove("menu-open");
+  menuBtn.setAttribute("aria-expanded", false);
+  actions.setAttribute("aria-hidden", true);
+});
+
 // cars button the car panel
 carsBtn.addEventListener("click", () => {
   setCarPanel(!carPanel.classList.contains("open"));

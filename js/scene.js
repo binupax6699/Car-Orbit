@@ -14,10 +14,11 @@ export const renderer = new THREE.WebGLRenderer({
   antialias: true,
   powerPreference: "high-performance",
 });
+
 renderer.setSize(innerWidth, innerHeight, false);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); // need to add to settings (PixelRatio)
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); // in settings (PixelRatio)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+renderer.toneMappingExposure = 1.2; // in settings (Exposure)
 
 // SCENE
 export const scene = new THREE.Scene();
@@ -109,6 +110,7 @@ const FLOOR_HEIGHT = -0.015;
 const FLOOR_BLUR = 0.0015;
 
 let floorMesh = null;
+let reflectionsOn = true;
 
 export const reflectionHook = { fn: null };
 export function addReflectiveFloor(box) {
@@ -163,19 +165,21 @@ export function addReflectiveFloor(box) {
   floor.position.set(center.x, FLOOR_HEIGHT, center.z);
   scene.add(floor);
   floorMesh = floor;
+  floor.visible = reflectionsOn;
 }
 
 // CAMERA
 export const camera = new THREE.PerspectiveCamera(
-  45,
+  45, // in settings (FOV)
   innerWidth / innerHeight,
   0.1,
   1000,
-); // need to add to settings (FOV)
+);
+
 camera.position.set(6, 2, 8);
 
 // BLOOM
-const BLOOM_STRENGTH = 0.3; // need to add to settings (Bloom 0.5MAX)
+const BLOOM_STRENGTH = 0.3; // in settings(Bloom Strength)
 const BLOOM_RADIUS = 1;
 const BLOOM_THRESHOLD = 1;
 
@@ -195,6 +199,8 @@ const MB_SHUTTER = 1 / 75;
 const MB_MAX = 0.06;
 const MB_SAMPLES = matchMedia("(pointer: coarse)").matches ? 10 : 20;
 
+let mbAmount = 1;
+
 // Ambient Occlusion
 const AO_STRENGTH = 2;
 const AO_RADIUS = 0.1;
@@ -202,7 +208,6 @@ const AO_SAMPLES = matchMedia("(pointer: coarse)").matches ? 8 : 12;
 
 export const motionHook = { get: null };
 
-// velocity of moving parts (alpha 1), everything else is alpha 0
 const velTarget = new THREE.WebGLRenderTarget(1, 1, {
   type: THREE.HalfFloatType,
 });
@@ -261,7 +266,7 @@ const motionPass = new ShaderPass({
     uStrength: { value: 0 },
     uProj: { value: new THREE.Matrix4() },
     uInvProj: { value: new THREE.Matrix4() },
-    uRadius: { value: 0.1 },
+    uRadius: { value: AO_RADIUS },
     uAOStrength: { value: AO_STRENGTH },
   },
   vertexShader: `
@@ -473,7 +478,6 @@ function updateMotionBlur() {
   const dt = Math.min(Math.max((now - lastT) / 1000, 1 / 240), 1 / 20);
   lastT = now;
   motionFrame++;
-
   camera.updateMatrixWorld();
   currViewProj.multiplyMatrices(
     camera.projectionMatrix,
@@ -495,10 +499,10 @@ function updateMotionBlur() {
   u.uInvProj.value.copy(camera.projectionMatrixInverse);
   u.uNear.value = camera.near;
   u.uFar.value = camera.far;
-  u.uStrength.value = moving ? MB_SHUTTER / dt : 0;
+  u.uStrength.value = moving ? (MB_SHUTTER * mbAmount) / dt : 0;
 
   prevViewProj.copy(currViewProj);
-  hasPrev = true; // need to add to settings (Motion Blur)
+  hasPrev = true; // in settings (Motion Blur)
 }
 
 export const bloom = new UnrealBloomPass(
@@ -525,6 +529,7 @@ export function frameCamera(carSize, keepView = false) {
   camera.near = carSize / 200;
   camera.far = carSize * 100;
   camera.updateProjectionMatrix();
+  motionPass.uniforms.uRadius.value = carSize * AO_RADIUS;
   hasPrev = false;
 
   const targetY = carSize * 0.12;
@@ -542,13 +547,111 @@ export function frameCamera(carSize, keepView = false) {
   controls.update();
 }
 
+// CAR CENTERING
+export const focus = { box: null };
+const CENTER_SPEED = 0.05;
+const CENTER_DEADZONE = 0.002;
+const corner = new THREE.Vector3();
+const right = new THREE.Vector3();
+
+export let centerCar_on = true;
+export function setCenterCar(on) {
+  centerCar_on = on;
+}
+
+// off: slide the pivot back to the car, so the view is the normal one again
+function releaseCenter() {
+  const dx = -controls.target.x;
+  const dz = -controls.target.z;
+  if (dx === 0 && dz === 0) return;
+  const k = Math.abs(dx) + Math.abs(dz) < 0.001 ? 1 : 0.08;
+  camera.position.x += dx * k;
+  camera.position.z += dz * k;
+  controls.target.x += dx * k;
+  controls.target.z += dz * k;
+}
+
+// slide the view sideways so the car stays in the middle of the screen
+function centerCar() {
+  if (!centerCar_on) {
+    releaseCenter();
+    return;
+  }
+  if (!focus.box) return;
+  camera.updateMatrixWorld();
+
+  const { min, max } = focus.box;
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    corner.set(
+      i & 1 ? max.x : min.x,
+      i & 2 ? max.y : min.y,
+      i & 4 ? max.z : min.z,
+    );
+    corner.applyMatrix4(camera.matrixWorldInverse);
+    if (corner.z > -camera.near) return; // a corner is behind the camera
+    corner.applyMatrix4(camera.projectionMatrix);
+    lo = Math.min(lo, corner.x);
+    hi = Math.max(hi, corner.x);
+  }
+
+  const mid = (lo + hi) / 2;
+  if (Math.abs(mid) < CENTER_DEADZONE) return;
+
+  const dist = camera.position.distanceTo(controls.target);
+  const half =
+    Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect * dist;
+  right.setFromMatrixColumn(camera.matrixWorld, 0);
+  right.y = 0;
+  right.normalize().multiplyScalar(mid * half * CENTER_SPEED);
+  camera.position.add(right);
+  controls.target.add(right);
+}
+
 // PER-FRAME CAMERA UPDATE
 export function updateCamera() {
   const dist = camera.position.distanceTo(controls.target);
   const limit = (minCameraHeight - controls.target.y) / dist;
   controls.maxPolarAngle = Math.acos(THREE.MathUtils.clamp(limit, -1, 1));
   controls.update();
+  centerCar();
   updateMotionBlur();
+}
+
+// SETTINGS (use in settings.js)
+export function setPixelRatio(v) {
+  if (renderer.getPixelRatio() === v) return;
+  renderer.setPixelRatio(v);
+  composer.setPixelRatio(v);
+  onResize();
+}
+
+export function setFov(v) {
+  camera.fov = v;
+  camera.updateProjectionMatrix();
+}
+
+export function setExposure(v) {
+  renderer.toneMappingExposure = v;
+}
+
+export function setBloom(v) {
+  bloom.strength = v;
+  bloom.enabled = v > 0;
+}
+
+export function setMotionBlur(v) {
+  mbAmount = v;
+}
+
+export function setAO(v) {
+  motionPass.uniforms.uAOStrength.value = v;
+}
+
+export function setReflections(on) {
+  reflectionsOn = on;
+  if (floorMesh) floorMesh.visible = on;
 }
 
 // RESIZE

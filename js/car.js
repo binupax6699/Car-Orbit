@@ -1,15 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import {
-  scene,
-  camera,
-  renderer,
-  frameCamera,
-  addReflectiveFloor,
-  reflectionHook,
-  motionHook,
-} from "./scene.js";
+import { scene, camera, renderer, frameCamera, addReflectiveFloor, reflectionHook, motionHook, focus } from './scene.js';
 import { hideLoading } from "./loading.js";
 import { cars } from "./cars.js";
 import { orbyTop, orbyMain } from "./orby.js";
@@ -675,6 +667,7 @@ export async function loadCar(id, animate = false) {
   fx.p.value = IDLE;
   scene.add(car);
   currentCar = car;
+  focus.box = new THREE.Box3().setFromObject(car);
   window.dispatchEvent(new Event("carchange"));
 
   if (!framed) {

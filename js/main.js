@@ -1,5 +1,6 @@
 import { renderer, composer, updateCamera } from "./scene.js";
 import { loadModels, updateCarAnimations } from "./car.js";
+import { drawPreview } from "./settings.js";
 import "./interact.js";
 import "./ui.js";
 import "./custom.js";
@@ -15,4 +16,5 @@ renderer.setAnimationLoop((now) => {
   updateCarAnimations(dt);
   updateCamera();
   composer.render();
+  drawPreview();
 });
