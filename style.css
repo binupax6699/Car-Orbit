@@ -8,7 +8,15 @@
 
 @font-face {
   font-family: "F2";
-  src: url("fonts/cour.ttf") format("truetype");
+  src: url("fonts/Gruppo-Regular.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "F3";
+  src: url("fonts/MrDeHaviland-Regular.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -21,6 +29,7 @@
 
   --font-1: "F1", var(--font-base);
   --font-2: "F2", var(--font-base);
+  --font-3: "F3", var(--font-base);
 
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-bg-hover: rgba(255, 255, 255, 0.108);
@@ -602,6 +611,7 @@ body.section-custom .section-slider {
   padding: 18px 16px 14px;
   text-align: center;
   font-family: var(--font-2);
+  text-shadow: var(--glow-text);
   font-size: calc(18px * var(--text-scale, 1));
   color: var(--text);
   border-right: 1px solid var(--line);
@@ -755,7 +765,7 @@ body.section-custom .section-slider {
   flex: none;
   width: 3.8em;
   text-align: right;
-  font-family: var(--font-2);
+  font-family: var(--font-1);
   font-size: calc(16px * var(--text-scale, 1));
   color: var(--text);
 }
@@ -1109,7 +1119,7 @@ body.section-custom .car-panel {
   position: absolute;
   top: 72px;
   right: 300px;
-  height: 293px;
+  height: 297px;
   width: 440px;
   padding: 15px;
   flex-direction: column;
@@ -1345,6 +1355,12 @@ body.section-custom .car-panel {
   .orby-top,
   .orby-corner {
     top: 60px;
+  }
+
+  .custom-popup {
+  position: absolute;
+  top: 20px;
+  width: 440px;
   }
 
   .section-bar {

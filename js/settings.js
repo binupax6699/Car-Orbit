@@ -348,7 +348,7 @@ const panel = document.getElementById("settings-panel");
 const openBtn = document.getElementById("settings-btn");
 
 panel.innerHTML = `
-  <div class="set-title">Settings</div>
+  <div class="set-title">SETTINGS</div>
   <div class="set-head">
     <div class="set-pagetitle" id="set-pagetitle"></div>
     <button class="menu-action set-close" id="set-close" type="button" aria-label="Close">
