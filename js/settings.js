@@ -327,7 +327,7 @@ function apply() {
   );
 }
 
-// auto rotate stops when the camera starts moving, comes back 3 seconds after it stops
+// auto rotate stops when the camera starts moving, comes back 0.5 seconds after it stops
 let spinTimer = 0;
 controls.addEventListener("start", () => {
   clearTimeout(spinTimer);
@@ -339,7 +339,7 @@ controls.addEventListener("end", () => {
   spinTimer = setTimeout(() => {
     paused = false;
     controls.autoRotate = SPIN[values.autoRotate] > 0;
-  }, 3000);
+  }, 500);
 });
 
 // menu
