@@ -5,6 +5,7 @@ import "./interact.js";
 import "./ui.js";
 import "./custom.js";
 import "./sections.js";
+import "./start/start.js";
 
 loadModels();
 

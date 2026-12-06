@@ -36,27 +36,27 @@ const PRESETS = {
   low: {
     resolution: 0.75,
     ao: "off",
-    motionBlur: "off",
-    bloom: 0.15,
+    motionBlur: "low",
+    bloom: 0.3,
     reflections: false,
   },
   medium: {
-    resolution: 1,
-    ao: "low",
-    motionBlur: "low",
-    bloom: 0.3,
-    reflections: true,
-  },
-  high: {
     resolution: 1,
     ao: "medium",
     motionBlur: "medium",
     bloom: 0.3,
     reflections: true,
   },
-  ultra: {
+  high: {
     resolution: 1.5,
-    ao: "high",
+    ao: "medium",
+    motionBlur: "high",
+    bloom: 0.3,
+    reflections: true,
+  },
+  ultra: {
+    resolution: 2,
+    ao: "medium",
     motionBlur: "high",
     bloom: 0.3,
     reflections: true,
@@ -471,6 +471,31 @@ function makeRow(i) {
   return { row, update };
 }
 
+// two taps to reset, so it can't be pressed by accident
+function resetBlock() {
+  const wrap = document.createElement("div");
+  wrap.className = "set-reset-wrap";
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "set-reset";
+  b.textContent = "Reset all";
+  b.addEventListener("click", () => {
+    if (!b.dataset.armed) {
+      b.dataset.armed = "1";
+      b.textContent = "Tap again to reset everything";
+      setTimeout(() => {
+        delete b.dataset.armed;
+        b.textContent = "Reset all";
+      }, 3000);
+      return;
+    }
+    localStorage.clear(); // clears this site's saved settings, colors, custom setup and first-launch flag
+    location.reload();
+  });
+  wrap.append(b);
+  return wrap;
+}
+
 function showTab(id) {
   const tab = SCHEMA.find((t) => t.id === id);
   tabsEl
@@ -502,6 +527,8 @@ function showTab(id) {
     sec.append(head, list);
     body.append(sec);
   });
+
+  if (id === "access") body.append(resetBlock());
   body.scrollTop = 0;
 }
 

@@ -39,9 +39,13 @@
   --glass-blurX: blur(8px) saturate(160%);
 
   --glow-icon: drop-shadow(0 0 2px rgba(255, 255, 255, 0.35));
-  --glow-icon-strong: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9))drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
-  --glow-dot:0 0 10px rgba(255, 255, 255, 0.85), 0 0 2px rgba(255, 255, 255, 0.8);
-  --glow-text: 0 0 10px rgba(255, 255, 255, 1), 0 0 20px rgba(255, 255, 255, 0.8), 0 0 20px rgba(255, 255, 255, 0.763);
+  --glow-icon-strong: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9))
+    drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+  --glow-dot:
+    0 0 10px rgba(255, 255, 255, 0.85), 0 0 2px rgba(255, 255, 255, 0.8);
+  --glow-text:
+    0 0 10px rgba(255, 255, 255, 1), 0 0 20px rgba(255, 255, 255, 0.8),
+    0 0 20px rgba(255, 255, 255, 0.763);
 
   --text: #ffffff;
   --text-soft: rgba(255, 255, 255, 0.68);
@@ -59,7 +63,6 @@
   --time-slow: 0.5s;
   --time-panel: 0.7s;
   --time-panelX: 2s;
-
 }
 
 /* BASE */
@@ -325,7 +328,7 @@ body.section-custom .section-slider {
   overflow: hidden;
   border-radius: 50%;
   cursor: pointer;
-  z-index: 10;
+  z-index: 150;
   transition:
     transform var(--time-fast) var(--ease),
     background var(--time-base) ease,
@@ -442,7 +445,7 @@ body.section-custom .section-slider {
 /* dock */
 .menu-actions {
   position: relative;
-  padding: 1px 10px;
+  padding: 1px 0px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -455,16 +458,18 @@ body.section-custom .section-slider {
   opacity: 0;
   rotate: 90px;
   visibility: hidden;
-  z-index: 150;
+  z-index: 100;
   pointer-events: none;
-  transform: translateX(-15px);
+  transform: translateX(-50px);
   transition:
-    transform var(--time-slow) var(--ease),
+    padding var(--time-base) ease,
+    transform var(--time-base) ease,
     opacity var(--time-base) ease,
     visibility var(--time-base) ease;
 }
 
 .top-nav-container.menu-open .menu-actions {
+  padding: 1px 10px;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -592,11 +597,11 @@ body.section-custom .section-slider {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(14px);
+  transform: translateY(500px);
   transition:
-    transform var(--time-slow) var(--ease),
-    opacity var(--time-base) ease,
-    visibility var(--time-base) ease;
+    transform var(--time-slow) ease,
+    opacity var(--time-slow) ease,
+    visibility var(--time-slow) ease;
 }
 
 .settings.open .settings-panel {
@@ -824,6 +829,29 @@ body.section-custom .section-slider {
   text-shadow: var(--glow-text);
 }
 
+.set-reset-wrap {
+  padding: 18px 8px 6px;
+}
+
+.set-reset {
+  width: 100%;
+  height: 40px;
+  border: 1px solid rgba(255, 60, 60, 0.6);
+  border-radius: var(--radius-pill);
+  background: rgba(220, 30, 30, 0.22);
+  color: #ff5a5a;
+  font-family: var(--font-1);
+  font-size: calc(13px * var(--text-scale, 1));
+  text-shadow: 0 0 5px #fc1010, 0 0 8px rgba(255, 21, 21, 0.5);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.set-reset:hover {
+  box-shadow: 0 0 8px rgba(255, 21, 21, 0.5);
+  background: rgba(220, 30, 30, 0.35);
+}
+
 /* CARS SECTION */
 .cars-btn {
   position: absolute;
@@ -838,7 +866,7 @@ body.section-custom .section-slider {
   backdrop-filter: var(--glass-blurX);
   -webkit-backdrop-filter: var(--glass-blurX);
   font-family: var(--font-2);
-  z-index: 200;
+  z-index: 210;
   transition:
     opacity var(--time-base) ease,
     background var(--time-base) ease,
@@ -860,11 +888,11 @@ body.section-custom .section-slider {
 }
 
 .car-panel {
-  position: absolute;
+  position: fixed;
   bottom: 20px;
   right: 20px;
-  width: 272px;
-  height: calc(100% - 92px);
+  width: 42px;
+  height: 42px;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -878,18 +906,20 @@ body.section-custom .section-slider {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(10px);
   transition:
     transform var(--time-slow) var(--ease),
-    opacity var(--time-base) ease,
-    visibility var(--time-base) ease;
+    width var(--time-base) ease,
+    height var(--time-slow) ease,
+    opacity var(--time-slow) ease,
+    visibility var(--time-slow) ease;
 }
 
 .car-panel.open {
   opacity: 1;
+  width: calc(100% - 92px);
+  height: calc(100% - 92px);
   visibility: visible;
   pointer-events: auto;
-  transform: none;
 }
 
 .car-search {
@@ -926,28 +956,33 @@ body.section-custom .section-slider {
 
 .car-grid {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-auto-rows: 100px;
-  font-family: var(--font-2);
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 190px;
+  gap: 14px;
+  padding: 4px;
+  scrollbar-width: none;
 }
 
 .car-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 6px;
-  border-radius: 14px;
-  background: none;
-  border: 0;
+  gap: 6px;
+  min-height: 0;
+  padding: 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.35);
   color: var(--text-soft);
   font-family: var(--font-2);
-  font-size: calc(11px * var(--text-scale, 1));
+  font-size: 12px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background var(--time-base) ease;
+  transition:
+    background var(--time-base) ease,
+    border-color var(--time-base) ease;
 }
 
 .car-card img {
@@ -960,6 +995,8 @@ body.section-custom .section-slider {
 @media (hover: hover) {
   .car-card:hover {
     background: var(--glass-bg-hover);
+    border-color: var(--glass-border-hover);
+    color: var(--text);
   }
 }
 
@@ -1027,11 +1064,11 @@ body.section-custom .car-panel {
 
 /* custom panel */
 .custom-panel {
-  position: absolute;
+  position: fixed;
   bottom: 20px;
   right: 20px;
-  width: 272px;
-  height: calc(100% - 92px);
+  width: 42px;
+  height: 42px;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -1045,18 +1082,20 @@ body.section-custom .car-panel {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(10px);
   transition:
     transform var(--time-slow) var(--ease),
-    opacity var(--time-base) ease,
-    visibility var(--time-base) ease;
+    width var(--time-base) ease,
+    height var(--time-slow) ease,
+    opacity var(--time-slow) ease,
+    visibility var(--time-slow) ease;
 }
 
 .custom-panel.open {
   opacity: 1;
+  width: 272px;
+  height: calc(100% - 92px);
   visibility: visible;
   pointer-events: auto;
-  transform: none;
 }
 
 .custom-list {
@@ -1358,9 +1397,9 @@ body.section-custom .car-panel {
   }
 
   .custom-popup {
-  position: absolute;
-  top: 20px;
-  width: 440px;
+    position: absolute;
+    top: 20px;
+    width: 440px;
   }
 
   .section-bar {
@@ -1461,25 +1500,49 @@ body.section-custom .car-panel {
   }
 
   .car-panel {
-    left: 8px;
     right: 8px;
     bottom: 8px;
-    width: calc(100% - 16px);
-    height: 36%;
+    width: 42px;
+    height: 42px;
     padding: 12px 14px 14px;
     border-radius: 36px;
+  }
+
+  .car-panel.open {
+    opacity: 1;
+    width: calc(100% - 16px);
+    height: 36%;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .car-grid {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    grid-auto-rows: 160px;
+    font-family: var(--font-2);
   }
 
   .custom-panel {
-    left: 8px;
     right: 8px;
     bottom: 8px;
-    width: calc(100% - 16px);
-    height: 31%;
+    width: 42px;
+    height: 42px;
     padding: 12px 14px 14px;
     border-radius: 36px;
   }
 
+  .custom-panel.open {
+    opacity: 1;
+    width: calc(100% - 16px);
+    height: 36%;
+    visibility: visible;
+    pointer-events: auto;
+  }
   .custom-popup {
     height: auto;
     top: 60px;

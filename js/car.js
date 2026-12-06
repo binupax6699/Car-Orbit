@@ -19,7 +19,7 @@ const OUT_MS = 2000;
 const IN_MS = 2000;
 
 // loading
-const PRELOAD_AT_LAUNCH = 1;
+const PRELOAD_AT_LAUNCH = 0;
 const MAX_READY = 6;
 
 // wire cost
@@ -616,10 +616,8 @@ export async function loadCar(id, animate = false) {
   if (!data) return false;
 
   const old = animate ? currentCar : null;
-  if (old) {
-    swapping = true; // taps are ignored during a swap
-    closeParts(old); // open doors close while the old car leaves
-  }
+  if (animate) swapping = true;
+  if (old) closeParts(old);
 
   const needsLoad = animate && !readyIds.has(id);
   const orbTimer = needsLoad
@@ -649,10 +647,8 @@ export async function loadCar(id, animate = false) {
   }
   if (err) {
     console.error("Car error:", data.file, err);
-    if (old) {
-      await playIn(old);
-      swapping = false;
-    }
+    if (old) await playIn(old);
+    swapping = false;
     return false;
   }
 
@@ -663,8 +659,8 @@ export async function loadCar(id, animate = false) {
   fx.cell.value = cell;
 
   if (currentCar) scene.remove(currentCar);
-  fx.mode.value = old ? 1 : 0;
-  fx.p.value = IDLE;
+  fx.mode.value = animate ? 1 : 0;
+  fx.p.value = animate ? P_START : IDLE;
   scene.add(car);
   currentCar = car;
   focus.box = new THREE.Box3().setFromObject(car);
@@ -675,10 +671,11 @@ export async function loadCar(id, animate = false) {
     framed = true;
   }
 
-  if (old) {
+  if (animate) {
     await playIn(car);
     swapping = false;
   }
+
   evict(id);
   return true;
 }
@@ -708,8 +705,17 @@ export async function loadModels() {
     );
   });
 
-  await Promise.all([loadCar(cars[0].id), platform]);
+  const savedId = localStorage.getItem("carorbit-car");
+  const startId = cars.some((c) => c.id === savedId) ? savedId : null;
+  await Promise.all([startId ? loadCar(startId) : null, platform]);
 
+  for (const c of cars.slice(0, n)) {
+    try {
+      await ensure(c);
+    } catch (e) {
+      console.error("Preload error:", c.file, e);
+    }
+  }
   for (let i = 1; i < n; i++) {
     try {
       await ensure(cars[i]);

@@ -57,7 +57,12 @@ if (!document.documentElement.requestFullscreen) {
 }
 
 // car list
-let currentId = cars[0].id;
+let currentId = localStorage.getItem("carorbit-car");
+window.addEventListener("carpicked", (e) => {
+  currentId = e.detail;
+  renderCars(carSearch.value);
+});
+
 let busy = false;
 
 function renderCars(filter = "") {
@@ -81,6 +86,7 @@ async function selectCar(id) {
   const prev = currentId;
   currentId = id;
   renderCars(carSearch.value);
+  setCarPanel(false);
 
   const ok = await loadCar(id, true);
   if (!ok) {
