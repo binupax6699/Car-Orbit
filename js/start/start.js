@@ -11,6 +11,7 @@ function build() {
     <div class="start-intro-text" id="start-intro"></div>
     <div class="start-nice" id="start-nice"></div>
     <div class="start-hint" id="start-hint"><span>Press this to pick a car</span><i class="start-line"></i></div>
+    <div class="start-tap" id="start-tap"><span>TAP TO SELECT A CAR</span></div>
     <div class="start-wall" id="start-wall">
       <div class="start-head">
         <div class="start-wall-title" id="start-wall-title"></div>
@@ -18,6 +19,14 @@ function build() {
       </div>
       <div class="start-grid" id="start-grid"></div>
     </div>`;
+
+  // the same blurred light as the loader, copied so it looks continuous
+  const bg = document.getElementById("load-shapes")?.cloneNode(true);
+  if (bg) {
+    bg.removeAttribute("id");
+    el.prepend(bg);
+  }
+
   document.body.append(el);
   return el;
 }
@@ -69,8 +78,8 @@ async function pick(id, overlay) {
   // "Nice pick..." on the black, then it fades before loading
   const nice = document.getElementById("start-nice");
   nice.classList.add("show");
-  await type(nice, "Nice pick...", 100);
-  await wait(900);
+  await type(nice, "Nice pick...", 150);
+  await wait(1000);
   nice.classList.remove("show");
   await wait(400);
 
@@ -90,9 +99,10 @@ async function pick(id, overlay) {
 }
 
 async function run() {
+  // black goes up at once, so the scene never shows under the loader
   const overlay = build();
   const intro = document.getElementById("start-intro");
-  const hint = document.getElementById("start-hint");
+  const tapEl = document.getElementById("start-tap");
   const wall = document.getElementById("start-wall");
   const wallTitle = document.getElementById("start-wall-title");
   const search = document.getElementById("start-search");
@@ -100,17 +110,28 @@ async function run() {
   const carsBtn = document.getElementById("cars-btn");
 
   document.body.classList.add("start-intro");
-  overlay.classList.add("show");
+  overlay.classList.add("show", "black");
+
+  await wait(2000);
+  overlay.classList.remove("black");
+
+  await wait(1000);
   intro.classList.add("show");
   await type(intro, "Before We Start, Lets First Pick A Car");
-  hint.classList.add("show");
-  carsBtn.classList.add("start-glow");
+  tapEl.classList.add("show");
 
-  carsBtn.addEventListener("click", () => openWall(), { once: true });
+  let opened = false;
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    tapEl.classList.remove("show");
+    intro.classList.remove("show");
+    openWall();
+  };
+  tapEl.addEventListener("click", open);
+  carsBtn.addEventListener("click", open, { once: true });
 
   function openWall() {
-    intro.classList.remove("show");
-    hint.classList.remove("show");
     document.body.classList.replace("start-intro", "start-wall-on");
     overlay.classList.add("wall");
     wall.classList.add("show");
@@ -124,16 +145,9 @@ async function run() {
   }
 }
 
-// wait for the loading screen to finish, then start
+// start as soon as the loader is tapped, no delay
 function whenLoaded(cb) {
-  const screen = document.getElementById("loading-screen");
-  if (!screen || screen.classList.contains("fade-out")) return cb();
-  new MutationObserver((_, obs) => {
-    if (screen.classList.contains("fade-out")) {
-      obs.disconnect();
-      setTimeout(cb, 400);
-    }
-  }).observe(screen, { attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("loaderdone", cb, { once: true });
 }
 
 // first launch only: no saved car yet

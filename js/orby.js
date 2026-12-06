@@ -1,9 +1,10 @@
 export const ORBY_COLORS = [
-  "#e4c57c",
-  "#f1a335",
-  "#cc419e",
-  "#352fd3",
-  "#4b99dd",
+  "#ffb854",
+  "#ff5ec9",
+  "#ff1d6c",
+  "#5953ff",
+  "#64b7ff",
+  "#ffe19c",
 ];
 
 const BASE_SPEED = 2;
@@ -439,5 +440,9 @@ function makeToggle(id) {
 }
 
 export const orbyTop = makeToggle("orby-top");
-export const orbyMain = makeToggle("orby-main");
+export const orbyMain = {
+  show() {}, hide() {}, start() {}, stop() {}, reset() {}, setProgress(v) {
+    window.dispatchEvent(new CustomEvent("loadprogress", { detail: v }));
+  },
+};
 export const orbyCorner = makeToggle("orby-corner");
