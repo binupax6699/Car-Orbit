@@ -5,6 +5,7 @@ import { scene, camera, renderer, frameCamera, addReflectiveFloor, reflectionHoo
 import { hideLoading } from "./loading.js";
 import { cars } from "./cars.js";
 import { orbyTop, orbyMain } from "./orby.js";
+import { applyMats } from "./materials-store.js";
 
 const PLATFORM_URL = "models/platform.glb";
 
@@ -67,6 +68,9 @@ export function isSwapping() {
 }
 export function getCarMaterials() {
   return currentCar?.userData.mats || null;
+}
+export function getCarId() {
+  return currentCar?.userData.carId || null;
 }
 
 const fx = {
@@ -535,6 +539,8 @@ async function prepareCar(data) {
   buildParts(car, gltf.animations);
   prepareSolid(car);
   findMaterials(car);
+  car.userData.carId = data.id;
+  applyMats(data.id, car.userData.mats);
 
   const box = new THREE.Box3().setFromObject(car);
   const size = box.getSize(new THREE.Vector3());
@@ -663,6 +669,7 @@ export async function loadCar(id, animate = false) {
   fx.p.value = animate ? P_START : IDLE;
   scene.add(car);
   currentCar = car;
+  localStorage.setItem("carorbit-car", id);
   focus.box = new THREE.Box3().setFromObject(car);
   window.dispatchEvent(new Event("carchange"));
 

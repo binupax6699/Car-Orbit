@@ -842,7 +842,9 @@ body.section-custom .section-slider {
   color: #ff5a5a;
   font-family: var(--font-1);
   font-size: calc(13px * var(--text-scale, 1));
-  text-shadow: 0 0 5px #fc1010, 0 0 8px rgba(255, 21, 21, 0.5);
+  text-shadow:
+    0 0 5px #fc1010,
+    0 0 8px rgba(255, 21, 21, 0.5);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -974,7 +976,7 @@ body.section-custom .section-slider {
   padding: 10px;
   border: 1px solid var(--glass-border);
   border-radius: 18px;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.202);
   color: var(--text-soft);
   font-family: var(--font-2);
   font-size: 12px;
@@ -997,6 +999,19 @@ body.section-custom .section-slider {
     background: var(--glass-bg-hover);
     border-color: var(--glass-border-hover);
     color: var(--text);
+  }
+
+  .car-card:hover img {
+    transform: scale(1.06);
+  }
+
+  .car-card:active {
+    transform: scale(0.97);
+  }
+
+  /* the wall replaces the car panel */
+  body.start-wall-on .car-panel {
+    display: none;
   }
 }
 

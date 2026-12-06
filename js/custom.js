@@ -1,4 +1,5 @@
-import { MAT_NAMES, getCarMaterials } from "./car.js";
+import { MAT_NAMES, getCarMaterials, getCarId } from "./car.js";
+import { saveMat } from "./materials-store.js";
 
 const btn = document.getElementById("custom-btn");
 const panel = document.getElementById("custom-panel");
@@ -106,6 +107,7 @@ function paint() {
   if (!cur) return;
   const hex = hsvToHex(hsv.h, hsv.s, hsv.v);
   cur.mats.forEach((m) => m.color.set(hex));
+  saveMat(getCarId(), cur.name, cur.mats[0]);
   swatches[cur.name].style.background = hex;
 
   popup.style.setProperty("--paint", hex);
@@ -186,7 +188,7 @@ drop.addEventListener("click", async () => {
 });
 
 // sliders
-function makeSlider(mats, key, label) {
+function makeSlider(name, mats, key, label) {
   const row = document.createElement("label");
   row.className = "custom-row";
   const text = document.createElement("span");
@@ -206,10 +208,11 @@ function makeSlider(mats, key, label) {
   input.addEventListener("input", () => {
     const v = +input.value;
     mats.forEach((m) => {
-      // turning on/off
+      // coat turning on/off needs a shader rebuild
       if (key === "clearcoat" && m[key] > 0 !== v > 0) m.needsUpdate = true;
       m[key] = v;
     });
+    saveMat(getCarId(), name, mats[0]);
     fill();
   });
   row.append(text, input);
@@ -227,10 +230,10 @@ function openPopup(name, mats) {
 
   popupSliders.innerHTML = "";
   if (!COLOR_ONLY.includes(name)) {
-    popupSliders.append(makeSlider(mats, "metalness", "Metallic"));
-    popupSliders.append(makeSlider(mats, "roughness", "Roughness"));
+    popupSliders.append(makeSlider(name, mats, "metalness", "Metallic"));
+    popupSliders.append(makeSlider(name, mats, "roughness", "Roughness"));
     if (mats[0].isMeshPhysicalMaterial)
-      popupSliders.append(makeSlider(mats, "clearcoat", "ClearCoat"));
+      popupSliders.append(makeSlider(name, mats, "clearcoat", "ClearCoat"));
   }
 
   renderPrev();

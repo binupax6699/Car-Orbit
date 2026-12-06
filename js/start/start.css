@@ -7,30 +7,22 @@
   pointer-events: none;
   opacity: 0;
   overflow: hidden;
-  transition: opacity var(--time-slow) ease, background var(--time-slow) ease;
+  transition:
+    opacity var(--time-slow) ease,
+    background var(--time-slow) ease;
 }
 
 #start.show {
   opacity: 1;
 }
 
-#start::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(19, 19, 19, 0.821) 0px,
-    rgba(25, 25, 25, 0.746) 1px,
-    transparent 2px,
-    transparent 4px
-  );
-  pointer-events: none;
-}
-
 @keyframes scan-sweep {
-  from { transform: translateY(0); }
-  to { transform: translateY(600%); }
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(600%);
+  }
 }
 
 /* dims the screen while the car wall is open */
@@ -52,14 +44,13 @@
   transition: opacity 0.8s ease;
 }
 
-/* "Nice pick..." */
 .start-nice {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   white-space: nowrap;
-  font-family: var(--font-2);
+  font-family: var(--font-1);
   font-size: clamp(22px, 3.4vw, 38px);
   color: #fff;
   opacity: 0;
@@ -69,18 +60,11 @@
 
 .start-nice.show {
   opacity: 1;
-  animation: nice-in 0.8s var(--ease) backwards, start-glow 10s ease-in-out infinite alternate;
+  animation:
+    nice-in 0.8s var(--ease) backwards,
+    start-glow 10s ease-in-out infinite alternate;
 }
 
-/* dim everything except the cars button */
-body.start-intro .top-nav-container,
-body.start-intro .section-bar {
-  opacity: 0.2;
-  pointer-events: none;
-  transition: opacity var(--time-slow) ease;
-}
-
-/* glowing cars button, stops after a pick */
 .cars-btn.start-glow {
   animation: start-btn-pulse 1.6s ease-in-out infinite alternate;
 }
@@ -116,7 +100,8 @@ body.start-intro .section-bar {
 
 .start-intro-text.show {
   opacity: 1;
-  animation: text-in 1s var(--ease) backwards,
+  animation:
+    text-in 1s var(--ease) backwards,
     start-glow 2.4s ease-in-out infinite alternate,
     neon-flicker 6s linear infinite;
 }
@@ -134,14 +119,17 @@ body.start-intro .section-bar {
 
 @keyframes start-glow {
   from {
-    text-shadow: 0 0 5px #fff, 0 0 8px rgba(255, 255, 255, 0.5);
+    text-shadow:
+      0 0 5px #fff,
+      0 0 8px rgba(255, 255, 255, 0.5);
   }
   to {
-    text-shadow: 0 0 10px #fff, 0 0 16px rgb(255, 255, 255);
+    text-shadow:
+      0 0 10px #fff,
+      0 0 16px rgb(255, 255, 255);
   }
 }
 
-/* arrow hint pointing at the cars button */
 .start-hint {
   position: fixed;
   right: 70px;
@@ -202,13 +190,17 @@ body.start-intro .section-bar {
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--time-slow) ease, visibility var(--time-slow) ease;
+  transition:
+    opacity var(--time-slow) ease,
+    visibility var(--time-slow) ease;
 }
 
 .start-wall.show {
   opacity: 1;
   visibility: visible;
-  animation: wall-in 0.7s var(--ease) backwards, border-breathe 4s ease-in-out 0.7s infinite;
+  animation:
+    wall-in 0.7s var(--ease) backwards,
+    border-breathe 4s ease-in-out 0.7s infinite;
 }
 
 @keyframes wall-in {
@@ -230,7 +222,12 @@ body.start-intro .section-bar {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.12) 50%, transparent 60%);
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.12) 50%,
+    transparent 60%
+  );
   transform: translateX(-100%);
   pointer-events: none;
 }
@@ -280,7 +277,10 @@ body.start-intro .section-bar {
   font-family: var(--font-2);
   font-size: 16px;
   outline: none;
-  transition: width 0.4s var(--ease), border-color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    width 0.4s var(--ease),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 /* search grows and glows when you click into it */
@@ -320,8 +320,11 @@ body.start-intro .section-bar {
   font-size: 12px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background var(--time-base) ease, border-color var(--time-base) ease,
-    transform 0.3s var(--ease), box-shadow 0.3s ease;
+  transition:
+    background var(--time-base) ease,
+    border-color var(--time-base) ease,
+    transform 0.3s var(--ease),
+    box-shadow 0.3s ease;
 }
 
 .start-card img {
@@ -338,9 +341,10 @@ body.start-intro .section-bar {
 
 /* hover lifts the card and gently zooms the car */
 .start-card:hover {
-    background: var(--glass-bg-hover);
-    border-color: var(--glass-border-hover);
-    color: var(--text);}
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  color: var(--text);
+}
 
 .start-card:hover img {
   transform: scale(1.06);
@@ -350,7 +354,6 @@ body.start-intro .section-bar {
   transform: scale(0.97);
 }
 
-/* the wall replaces the car panel */
 body.start-wall-on .car-panel {
   display: none;
 }

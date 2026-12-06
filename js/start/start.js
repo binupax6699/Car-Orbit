@@ -100,7 +100,7 @@ async function run() {
   document.body.classList.add("start-intro");
   overlay.classList.add("show");
   intro.classList.add("show");
-  await type(intro, "Before we start, lets first pick a car");
+  await type(intro, "Before We Start, Lets First Pick A Car");
   hint.classList.add("show");
   carsBtn.classList.add("start-glow");
 
@@ -117,7 +117,7 @@ async function run() {
     const list = (filter) => renderGrid(grid, filter, (id) => pick(id, overlay));
     list("");
     search.addEventListener("input", () => list(search.value));
-    type(wallTitle, "Lets pick a good car", 60);
+    type(wallTitle, "Lets Pick A Car", 60);
   }
 }
 
