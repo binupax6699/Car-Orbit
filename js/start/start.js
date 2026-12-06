@@ -75,7 +75,9 @@ async function pick(id, overlay) {
   await wait(400);
 
   // stay black until the car is ready (the orby shows while it loads)
-  const ready = new Promise((r) => window.addEventListener("carchange", r, { once: true }));
+  const ready = new Promise((r) =>
+    window.addEventListener("carchange", r, { once: true }),
+  );
   const loading = loadCar(id, true);
   await Promise.race([ready, loading]);
 
@@ -114,7 +116,8 @@ async function run() {
     wall.classList.add("show");
     wallTitle.classList.add("show");
 
-    const list = (filter) => renderGrid(grid, filter, (id) => pick(id, overlay));
+    const list = (filter) =>
+      renderGrid(grid, filter, (id) => pick(id, overlay));
     list("");
     search.addEventListener("input", () => list(search.value));
     type(wallTitle, "Lets Pick A Car", 60);
