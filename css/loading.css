@@ -3,11 +3,11 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #07080c;
+  background: #000000;
   overflow: hidden;
   transition:
-    opacity 1.2s ease,
-    visibility 1.2s ease;
+    opacity 2s ease,
+    visibility 2s ease;
 }
 
 #loading-screen.fade-out {
@@ -20,7 +20,7 @@
 .load-shapes {
   position: absolute;
   inset: -10%;
-  filter: blur(80px);
+  filter: blur(67px) saturate(120%);
   pointer-events: none;
 }
 
@@ -38,21 +38,28 @@
   opacity: 0.9;
 }
 
-@keyframes drift {
-  0% {
-    transform: translate(0, 0) rotate(var(--base, 0deg)) scale(1);
+/* parallel diagonal bars like image 2 */
+.load-bandset {
+  display: flex;
+  flex-direction: column;
+  gap: 7vh;
+  width: 120vw;
+}
+
+.load-bar {
+  border-radius: 999px;
+  animation: bar-slide var(--bdur, 9s) ease-in-out var(--bdelay, 0s) infinite
+    alternate;
+}
+
+@keyframes bar-slide {
+  from {
+    transform: translateX(-8vw);
+    opacity: 0.4;
   }
-  33% {
-    transform: translate(var(--x1), var(--y1))
-      rotate(calc(var(--base, 0deg) + var(--r1))) scale(var(--s1));
-  }
-  66% {
-    transform: translate(var(--x2), var(--y2))
-      rotate(calc(var(--base, 0deg) + var(--r2))) scale(var(--s2));
-  }
-  100% {
-    transform: translate(var(--x3), var(--y3))
-      rotate(calc(var(--base, 0deg) + var(--r3))) scale(var(--s3));
+  to {
+    transform: translateX(8vw);
+    opacity: 1;
   }
 }
 
@@ -60,7 +67,7 @@
   position: absolute;
   left: 15%;
   top: 22%;
-  font-family: var(--font-2);
+  font-family: var(--font-3);
   font-size: clamp(14px, 1.6vw, 20px);
   letter-spacing: 0.12em;
   color: #fff;
@@ -224,6 +231,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .load-blob,
+  .load-bar,
   .load-tap span {
     animation: none;
   }

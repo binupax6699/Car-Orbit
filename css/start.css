@@ -25,13 +25,11 @@
   }
 }
 
-/* dims the screen while the car wall is open */
 #start.wall {
   pointer-events: auto;
   background: #000;
 }
 
-/* solid black between the pick and the car spawn */
 #start.black {
   pointer-events: auto;
   background: #000;
@@ -65,7 +63,7 @@
   animation: nice-in 0.8s var(--ease) backwards;
 }
 
-/* typed text: steady soft glow */
+/* typed text */
 .start-intro-text,
 .start-wall-title {
   font-family: var(--font-1);
@@ -178,23 +176,8 @@
 .start-wall.show {
   opacity: 1;
   visibility: visible;
-  animation: wall-in 0.7s var(--ease) backwards;
 }
 
-@keyframes wall-in {
-  from {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translate(-50%, calc(-50% + 40px)) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-/* light sweep across the panel when it opens */
 .start-wall::before {
   content: "";
   position: absolute;
@@ -256,14 +239,11 @@
   font-size: 16px;
   outline: none;
   transition:
-    width 0.4s var(--ease),
     border-color 0.3s ease,
     box-shadow 0.3s ease;
 }
 
-/* search grows and glows when you click into it */
 .start-search:focus {
-  width: min(420px, 100%);
   border-color: var(--glass-border-hover);
   box-shadow: var(--glow-dot);
 }
@@ -297,7 +277,6 @@
   font-family: var(--font-2);
   font-size: 12px;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition:
     background var(--time-base) ease,
     border-color var(--time-base) ease,
@@ -317,26 +296,27 @@
   text-align: center;
 }
 
-/* hover lifts the card and gently zooms the car */
-.start-card:hover {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-hover);
-  color: var(--text);
-}
+@media (hover: hover) {
+  .start-card:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-border-hover);
+    color: var(--text);
+    transform: scale(0.97);
+  }
 
-.start-card:hover img {
-  transform: scale(1.06);
-}
+  .start-card:hover img {
+    transform: scale(1.06);
+  }
 
-.start-card:active {
-  transform: scale(0.97);
+  .start-card:active {
+    transform: scale(0.97);
+  }
 }
 
 body.start-wall-on .car-panel {
   display: none;
 }
 
-/* the loader's light behind the start screen, hidden for the black before the car */
 .load-shapes {
   transition: opacity var(--time-slow) ease;
 }
@@ -345,7 +325,6 @@ body.start-wall-on .car-panel {
   opacity: 0;
 }
 
-/* turn all start animations off for users who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
   #start *,
   #start *::before,

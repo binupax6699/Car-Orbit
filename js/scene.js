@@ -542,7 +542,8 @@ export function frameCamera(carSize, keepView = false) {
     controls.target.y = targetY;
   } else {
     controls.target.set(0, targetY, 0);
-    camera.position.set(carSize * 3, carSize * 0.01, 0);
+    const dist = carSize * (camera.aspect >= 1 ? 1 : 3);
+    camera.position.set(dist, carSize * 0.01, 0);
   }
   controls.update();
 }

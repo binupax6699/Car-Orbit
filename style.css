@@ -278,7 +278,7 @@ body.section-custom .section-slider {
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  z-index: 200;
+  z-index: 100;
   pointer-events: auto;
 }
 
@@ -306,7 +306,6 @@ body.section-custom .section-slider {
   overflow: hidden;
   border-radius: 50%;
   cursor: pointer;
-  z-index: 150;
   transition:
     transform var(--time-fast) var(--ease),
     background var(--time-base) ease,
@@ -931,7 +930,6 @@ body.section-custom .section-slider {
   background: var(--glass-bg);
   color: var(--text);
   font-family: var(--font-2);
-  outline: none;
 }
 
 .car-search input::placeholder {
@@ -963,7 +961,6 @@ body.section-custom .section-slider {
   font-family: var(--font-2);
   font-size: 12px;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition:
     background var(--time-base) ease,
     border-color var(--time-base) ease,
@@ -984,6 +981,7 @@ body.section-custom .section-slider {
     background: var(--glass-bg-hover);
     border-color: var(--glass-border-hover);
     color: var(--text);
+        transform: scale(0.97);
   }
 
   .car-card:hover img {
@@ -1512,7 +1510,7 @@ body.section-custom .car-panel {
     right: 8px;
     bottom: 8px;
     width: calc(100% - 16px);
-    height: 91.5%;
+    height: 91%;
     visibility: visible;
     pointer-events: auto;
     transform: none;

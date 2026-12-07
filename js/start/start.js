@@ -118,7 +118,6 @@ async function run() {
   await wait(1000);
   intro.classList.add("show");
   await type(intro, "Before We Start, Lets First Pick A Car");
-  tapEl.classList.add("show");
 
   let opened = false;
   const open = () => {
@@ -126,9 +125,14 @@ async function run() {
     opened = true;
     tapEl.classList.remove("show");
     intro.classList.remove("show");
+    overlay.style.pointerEvents = "";
+    overlay.removeEventListener("pointerdown", open);
     openWall();
   };
-  tapEl.addEventListener("click", open);
+
+  tapEl.classList.add("show");
+  overlay.style.pointerEvents = "auto";
+  overlay.addEventListener("pointerdown", open);
   carsBtn.addEventListener("click", open, { once: true });
 
   function openWall() {

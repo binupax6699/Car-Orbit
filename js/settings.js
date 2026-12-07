@@ -163,7 +163,7 @@ const SCHEMA = [
             key: "autoRotate",
             name: "Auto rotate",
             type: "select",
-            def: "off",
+            def: "slow",
             options: [
               { v: "off", label: "Off" },
               { v: "slow", label: "Slow" },
