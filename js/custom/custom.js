@@ -1,6 +1,6 @@
-import { KEYS } from "./storage.js";
-import { MAT_NAMES, getCarMaterials, getCarId } from "./car.js";
-import { saveMat } from "./materials-store.js";
+import { KEYS } from "../storage/storage.js";
+import { MAT_NAMES, getCarMaterials, getCarId } from "../car-core/car.js";
+import { saveMat } from "../storage/materials-store.js";
 
 const btn = document.getElementById("custom-btn");
 const panel = document.getElementById("custom-panel");

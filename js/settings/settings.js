@@ -1,4 +1,4 @@
-import { KEYS } from "./storage.js";
+import { KEYS } from "../storage/storage.js";
 import {
   renderer,
   controls,
@@ -10,7 +10,7 @@ import {
   setAO,
   setReflections,
   setCenterCar,
-} from "./scene.js";
+} from "../scene.js";
 
 const KEY = KEYS.settings;
 

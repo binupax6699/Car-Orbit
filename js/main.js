@@ -1,9 +1,9 @@
 import { renderer, composer, updateCamera } from "./scene.js";
-import { loadModels, updateCarAnimations } from "./car.js";
-import { drawPreview } from "./settings.js";
+import { loadModels, updateCarAnimations } from "./car-core/car.js";
+import { drawPreview } from "./settings/settings.js";
 import "./interact.js";
 import "./ui.js";
-import "./custom.js";
+import "./custom/custom.js";
 import "./sections.js";
 import "./start/start.js";
 

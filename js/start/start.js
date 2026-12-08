@@ -1,6 +1,6 @@
-import { KEYS } from "../storage.js";
-import { cars } from "../cars.js";
-import { loadCar } from "../car.js";
+import { KEYS } from "../storage/storage.js";
+import { cars } from "../car-core/cars.js";
+import { loadCar } from "../car-core/car.js";
 
 const KEY = KEYS.car;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

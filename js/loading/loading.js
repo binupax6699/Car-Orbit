@@ -1,4 +1,4 @@
-import { cars } from "../cars.js";
+import { cars } from "../car-core/cars.js";
 import { FACTS } from "./facts.js";
 
 const screen = document.getElementById("loading-screen");
@@ -178,10 +178,20 @@ let factsOn = false;
 let done = false;
 let fi = 0;
 
+function getRandomFactIndex(currentIndex) {
+  if (FACTS.length <= 1) return 0;
+  let nextIndex;
+  do {
+    nextIndex = Math.floor(Math.random() * FACTS.length);
+  } while (nextIndex === currentIndex);
+  return nextIndex;
+}
+
 function showFacts() {
+  clearInterval(factsTimer);
   factsOn = true;
   screen.classList.add("facts");
-  fi = Math.floor(Math.random() * FACTS.length);
+  fi = getRandomFactIndex(fi);
   factsEl.textContent = FACTS[fi];
   factsEl.classList.add("on");
   if (loaded) tap.classList.add("show");
@@ -189,7 +199,7 @@ function showFacts() {
   factsTimer = setInterval(() => {
     factsEl.classList.remove("on");
     setTimeout(() => {
-      fi = (fi + 1) % FACTS.length;
+      fi = getRandomFactIndex(fi);
       factsEl.textContent = FACTS[fi];
       factsEl.classList.add("on");
     }, 700);

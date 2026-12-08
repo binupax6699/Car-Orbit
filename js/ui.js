@@ -1,6 +1,6 @@
-import { KEYS } from "./storage.js";
-import { cars } from "./cars.js";
-import { loadCar, getCarId } from "./car.js";
+import { KEYS } from "./storage/storage.js";
+import { cars } from "./car-core/cars.js";
+import { loadCar, getCarId } from "./car-core/car.js";
 
 const nav = document.getElementById("top-nav");
 const menuBtn = document.getElementById("menu-btn");

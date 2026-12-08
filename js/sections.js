@@ -1,5 +1,5 @@
 import { orbyCorner } from "./loading/orby.js";
-import { isSwapping } from "./car.js";
+import { isSwapping } from "./car-core/car.js";
 
 const fade = document.getElementById("fade");
 const tabs = document.querySelectorAll(".section-tab");

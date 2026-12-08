@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { camera, renderer } from "./scene.js";
-import { getCurrentCar, isSwapping, PART_NAMES, togglePart } from "./car.js";
+import { getCurrentCar, isSwapping, PART_NAMES, togglePart } from "./car-core/car.js";
 
 const TAP_MAX_MOVE = 8;
 const TAP_MAX_TIME = 350;

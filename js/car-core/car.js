@@ -1,12 +1,12 @@
-import { KEYS } from "./storage.js";
+import { KEYS } from "../storage/storage.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import { scene, camera, renderer, frameCamera, addReflectiveFloor, reflectionHook, motionHook, focus } from './scene.js';
-import { hideLoading } from "./loading/loading.js";
+import { scene, camera, renderer, frameCamera, addReflectiveFloor, reflectionHook, motionHook, focus } from '../scene.js';
+import { hideLoading } from "../loading/loading.js";
 import { cars } from "./cars.js";
-import { orbyTop, orbyMain } from "./loading/orby.js";
-import { applyMats } from "./materials-store.js";
+import { orbyTop, orbyMain } from "../loading/orby.js";
+import { applyMats } from "../storage/materials-store.js";
 
 const PLATFORM_URL = "assets/models/platform.glb";
 
