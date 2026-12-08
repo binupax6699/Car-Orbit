@@ -132,7 +132,6 @@ export function addReflectiveFloor(box) {
     },
   );
 
-  floor.camera.minDistance = 0.001;
   const originalOnBeforeRender = floor.onBeforeRender;
   floor.onBeforeRender = function (renderer, scene, camera) {
     reflectionHook.fn?.(true);
@@ -191,7 +190,7 @@ const composerTarget = new THREE.WebGLRenderTarget(innerWidth, innerHeight, {
 
 export const composer = new EffectComposer(renderer, composerTarget);
 composer.setSize(innerWidth, innerHeight);
-export const renderPass = new RenderPass(scene, camera);
+const renderPass = new RenderPass(scene, camera);
 composer.addPass(renderPass);
 
 // MOTION BLUR
@@ -505,7 +504,7 @@ function updateMotionBlur() {
   hasPrev = true; // in settings (Motion Blur)
 }
 
-export const bloom = new UnrealBloomPass(
+const bloom = new UnrealBloomPass(
   new THREE.Vector2(innerWidth, innerHeight),
   BLOOM_STRENGTH,
   BLOOM_RADIUS,
@@ -525,7 +524,7 @@ controls.update();
 // FIT CAMERA
 let minCameraHeight = 0.5;
 
-export function frameCamera(carSize, keepView = false) {
+export function frameCamera(carSize) {
   camera.near = carSize / 200;
   camera.far = carSize * 100;
   camera.updateProjectionMatrix();
@@ -537,14 +536,9 @@ export function frameCamera(carSize, keepView = false) {
   controls.maxDistance = carSize * 3;
   minCameraHeight = carSize * 0.03;
 
-  if (keepView) {
-    camera.position.y += targetY - controls.target.y;
-    controls.target.y = targetY;
-  } else {
-    controls.target.set(0, targetY, 0);
-    const dist = carSize * (camera.aspect >= 1 ? 1 : 3);
-    camera.position.set(dist, carSize * 0.01, 0);
-  }
+  controls.target.set(0, targetY, 0);
+  const dist = carSize * (camera.aspect >= 1 ? 1 : 3);
+  camera.position.set(dist, carSize * 0.01, 0);
   controls.update();
 }
 

@@ -1,3 +1,4 @@
+import { KEYS } from "./storage.js";
 import { MAT_NAMES, getCarMaterials, getCarId } from "./car.js";
 import { saveMat } from "./materials-store.js";
 
@@ -19,7 +20,7 @@ const drop = document.getElementById("popup-drop");
 //  only get a color
 const COLOR_ONLY = ["LETHER_1", "LETHER_2"];
 
-const PREV_KEY = "carorbit-prev";
+const PREV_KEY = KEYS.colors;
 const PREV_MAX = 10;
 
 let cur = null;
@@ -106,8 +107,11 @@ function commitColor() {
 function paint() {
   if (!cur) return;
   const hex = hsvToHex(hsv.h, hsv.s, hsv.v);
-  cur.mats.forEach((m) => m.color.set(hex));
-  saveMat(getCarId(), cur.name, cur.mats[0]);
+  // only write when the user changed it
+  if (touched) {
+    cur.mats.forEach((m) => m.color.set(hex));
+    saveMat(getCarId(), cur.name, cur.mats[0]);
+  }
   swatches[cur.name].style.background = hex;
 
   popup.style.setProperty("--paint", hex);

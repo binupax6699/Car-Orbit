@@ -1,5 +1,6 @@
+import { KEYS } from "./storage.js";
 import { cars } from "./cars.js";
-import { loadCar } from "./car.js";
+import { loadCar, getCarId } from "./car.js";
 
 const nav = document.getElementById("top-nav");
 const menuBtn = document.getElementById("menu-btn");
@@ -57,9 +58,9 @@ if (!document.documentElement.requestFullscreen) {
 }
 
 // car list
-let currentId = localStorage.getItem("carorbit-car");
-window.addEventListener("carpicked", (e) => {
-  currentId = e.detail;
+let currentId = localStorage.getItem(KEYS.car);
+window.addEventListener("carchange", () => {
+  currentId = getCarId();
   renderCars(carSearch.value);
 });
 

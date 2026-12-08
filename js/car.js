@@ -1,3 +1,4 @@
+import { KEYS } from "./storage.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
@@ -20,8 +21,7 @@ const OUT_MS = 2000;
 const IN_MS = 2000;
 
 // loading
-const PRELOAD_AT_LAUNCH = 0;
-const MAX_READY = 6;
+const MAX_READY = matchMedia("(pointer: coarse)").matches ? 2 : 6;
 
 // wire cost
 const MOBILE = matchMedia("(pointer: coarse)").matches;
@@ -669,7 +669,7 @@ export async function loadCar(id, animate = false) {
   fx.p.value = animate ? P_START : IDLE;
   scene.add(car);
   currentCar = car;
-  localStorage.setItem("carorbit-car", id);
+  localStorage.setItem(KEYS.car, id);
   focus.box = new THREE.Box3().setFromObject(car);
   window.dispatchEvent(new Event("carchange"));
 
@@ -688,8 +688,9 @@ export async function loadCar(id, animate = false) {
 }
 
 export async function loadModels() {
-  const n = Math.min(PRELOAD_AT_LAUNCH, cars.length);
-  launchIds = ["platform", ...cars.slice(0, n).map((c) => c.id)];
+  const savedId = localStorage.getItem(KEYS.car);
+  const startId = cars.some((c) => c.id === savedId) ? savedId : null;
+  launchIds = startId ? ["platform", startId] : ["platform"];
 
   const platform = new Promise((resolve) => {
     loader.load(
@@ -712,24 +713,7 @@ export async function loadModels() {
     );
   });
 
-  const savedId = localStorage.getItem("carorbit-car");
-  const startId = cars.some((c) => c.id === savedId) ? savedId : null;
   await Promise.all([startId ? loadCar(startId) : null, platform]);
-
-  for (const c of cars.slice(0, n)) {
-    try {
-      await ensure(c);
-    } catch (e) {
-      console.error("Preload error:", c.file, e);
-    }
-  }
-  for (let i = 1; i < n; i++) {
-    try {
-      await ensure(cars[i]);
-    } catch (e) {
-      console.error("Preload error:", cars[i].file, e);
-    }
-  }
 
   launchIds = null;
   orbyMain.setProgress(1);

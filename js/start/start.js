@@ -1,7 +1,8 @@
+import { KEYS } from "../storage.js";
 import { cars } from "../cars.js";
 import { loadCar } from "../car.js";
 
-const KEY = "carorbit-car";
+const KEY = KEYS.car;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function build() {
@@ -10,7 +11,6 @@ function build() {
   el.innerHTML = `
     <div class="start-intro-text" id="start-intro"></div>
     <div class="start-nice" id="start-nice"></div>
-    <div class="start-hint" id="start-hint"><span>Press this to pick a car</span><i class="start-line"></i></div>
     <div class="start-tap" id="start-tap"><span>TAP TO SELECT A CAR</span></div>
     <div class="start-wall" id="start-wall">
       <div class="start-head">
@@ -65,9 +65,6 @@ async function pick(id, overlay) {
   if (overlay.dataset.picked) return;
   overlay.dataset.picked = "1";
 
-  localStorage.setItem(KEY, id);
-  document.getElementById("cars-btn").classList.remove("start-glow");
-  window.dispatchEvent(new CustomEvent("carpicked", { detail: id }));
 
   // the wall closes and the screen goes black
   overlay.classList.remove("wall");
@@ -117,7 +114,7 @@ async function run() {
 
   await wait(1000);
   intro.classList.add("show");
-  await type(intro, "Before We Start, Lets First Pick A Car");
+  await type(intro, "Before We Start, Let's First Pick A Car");
 
   let opened = false;
   const open = () => {
@@ -145,7 +142,7 @@ async function run() {
       renderGrid(grid, filter, (id) => pick(id, overlay));
     list("");
     search.addEventListener("input", () => list(search.value));
-    type(wallTitle, "Lets Pick A Car", 60);
+    type(wallTitle, "Let's Pick A Car", 60);
   }
 }
 

@@ -1,3 +1,4 @@
+import { KEYS } from "./storage.js";
 import {
   renderer,
   controls,
@@ -11,7 +12,7 @@ import {
   setCenterCar,
 } from "./scene.js";
 
-const KEY = "carorbit-settings";
+const KEY = KEYS.settings;
 
 // level -> value
 const AO = { off: 0, low: 1, medium: 2, high: 3 };
@@ -273,7 +274,7 @@ function currentPreset() {
 }
 
 // the last custom setup, so Custom can bring it back
-const CUSTOM_KEY = "carorbit-custom";
+const CUSTOM_KEY = KEYS.preset;
 const PRESET_KEYS = Object.keys(PRESETS.low);
 
 const pick = (src) => Object.fromEntries(PRESET_KEYS.map((k) => [k, src[k]]));
@@ -489,7 +490,9 @@ function resetBlock() {
       }, 3000);
       return;
     }
-    localStorage.clear(); // clears this site's saved settings, colors, custom setup and first-launch flag
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith("carorbit-"))
+      .forEach((k) => localStorage.removeItem(k)); // clears this site's saved settings, colors, custom setup and first-launch flag
     location.reload();
   });
   wrap.append(b);

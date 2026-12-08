@@ -1,5 +1,6 @@
+import { KEYS } from "./storage.js";
 // saved paint for the Cars
-const KEY = "carorbit-mats";
+const KEY = KEYS.mats;
 const FIELDS = ["metalness", "roughness", "clearcoat"];
 
 function readAll() {

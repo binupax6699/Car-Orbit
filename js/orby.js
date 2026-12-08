@@ -441,7 +441,12 @@ function makeToggle(id) {
 
 export const orbyTop = makeToggle("orby-top");
 export const orbyMain = {
-  show() {}, hide() {}, start() {}, stop() {}, reset() {}, setProgress(v) {
+  show() {},
+  hide() {},
+  start() {},
+  stop() {},
+  reset() {},
+  setProgress(v) {
     window.dispatchEvent(new CustomEvent("loadprogress", { detail: v }));
   },
 };

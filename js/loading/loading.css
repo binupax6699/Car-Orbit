@@ -1,9 +1,9 @@
-/* LOADING SCREEN (first load, every launch) */
+/* LOADING SCREEN */
 #loading-screen {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #000000;
+  background: #000;
   overflow: hidden;
   transition:
     opacity 2s ease,
@@ -20,7 +20,7 @@
 .load-shapes {
   position: absolute;
   inset: -10%;
-  filter: blur(67px) saturate(120%);
+  filter: blur(80px) saturate(120%);
   pointer-events: none;
 }
 
@@ -143,14 +143,6 @@
   letter-spacing: 0.08em;
   color: #fff;
   text-shadow: 0 0 18px rgba(255, 255, 255, 0.5);
-}
-
-.load-sub {
-  margin-top: 8px;
-  font-family: var(--font-2);
-  font-size: clamp(14px, 1.6vw, 20px);
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.7);
 }
 
 /* fun facts, shown in the middle until the tap */
