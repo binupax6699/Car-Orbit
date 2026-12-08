@@ -1,6 +1,6 @@
 @font-face {
   font-family: "F1";
-  src: url("fonts/Doto_Rounded.ttf") format("truetype");
+  src: url("assets/fonts/Doto_Rounded.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: "F2";
-  src: url("fonts/Gruppo-Regular.ttf") format("truetype");
+  src: url("assets/fonts/Gruppo-Regular.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -16,7 +16,7 @@
 
 @font-face {
   font-family: "F3";
-  src: url("fonts/MrDeHaviland-Regular.ttf") format("truetype");
+  src: url("assets/fonts/MrDeHaviland-Regular.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;

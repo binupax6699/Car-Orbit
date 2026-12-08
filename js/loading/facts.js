@@ -6,6 +6,8 @@ export const FACTS = [
   "The 1993 McLaren F1 featured a gold-lined engine bay to reflect heat and a central driver's seat",
   "The 'Holy Trinity' of 2010s hybrid hypercars is the McLaren P1, Ferrari LaFerrari, and Porsche 918 Spyder",
   "The Mercedes-AMG ONE uses an actual 1.6L turbo V6 hybrid powertrain derived from Formula 1",
+  "The Gordon Murray Automotive T.50 uses a rear-mounted fan to suck the car onto the tarmac for massive downforce",
+  "The Rimac Nevera R delivers 2,107 hp from four electric motors and hits 0–60 mph in about 1.7 seconds",
 
   // Supercars
   "The 1966 Lamborghini Miura pioneered the modern mid-engine, rear-wheel-drive supercar layout",
@@ -16,6 +18,20 @@ export const FACTS = [
   "The Audi R8 proved a mid-engine V10 supercar could be reliable enough to daily-drive in any weather",
   "The Lexus LFA took nearly a decade to develop and has a Yamaha-tuned V10 exhaust note",
   "The Lamborghini Revuelto pairs a naturally aspirated V12 with three electric motors for over 1,000 hp",
+  "Ferruccio Lamborghini started his supercar company in 1963 after Enzo Ferrari dismissed his clutch complaints",
+
+  // Legendary Cars
+  "The 1886 Benz Patent-Motorwagen was the first practical gas-powered automobile—and Bertha Benz took it on the first long-distance road trip in 1888",
+  "The 1955 Mercedes-Benz 300 SLR Uhlenhaut Coupé is the most expensive car ever sold, fetching €135 million ($142M) in 2022",
+  "The Ferrari 250 GTO is so rare (only 36 built) that collectors routinely trade them privately for $50M–$70M+",
+  "Carroll Shelby created the legendary Shelby Cobra in 1962 by shoehorning an American Ford V8 into a lightweight British AC roadster",
+  "The DeLorean DMC-12 featured unpainted brushed stainless-steel panels and gullwing doors before becoming a time-travel icon in Back to the Future",
+  "The 1955 Citroën DS had hydropneumatic self-leveling suspension so advanced it could drive smoothly on just three wheels",
+  "The Chevrolet Corvette (launched in 1953) was the first mass-produced American sports car to use a fiberglass body",
+  "Over 22,000 Ford Mustangs were sold on the very first day it debuted at the 1964 New York World's Fair",
+  "The 1969 Dodge Charger Daytona was so fast with its aerodynamic nose cone and tall wing that NASCAR effectively banned it",
+  "The Toyota Land Cruiser and Willys Jeep turned rugged military 4x4 utility into two of the most unstoppable off-road legends ever built",
+  "The Toyota Corolla is the best-selling car nameplate in automotive history, surpassing 50 million units sold worldwide",
 
   // Track & Motorsport-Bred Cars
   "The Porsche 911 GT3 RS produces more downforce at speed than many dedicated GT3 race cars",
@@ -24,6 +40,8 @@ export const FACTS = [
   "The Dodge Viper ACR holds dozens of production-car lap records thanks to massive aero and steamroller tires",
   "The Ferrari 458 Speciale was Ferrari's final naturally aspirated mid-engine V8, revving to 9,000 rpm",
   "The Caterham Seven is a direct descendant of Colin Chapman's 1957 Lotus Seven lightweight philosophy",
+  "The Audi Quattro revolutionized rallying in 1980 by proving all-wheel drive could dominate gravel, snow, and tarmac",
+  "Group B rally cars of the mid-1980s, like the Lancia Delta S4 and Peugeot 205 T16, were so brutally fast they were banned after just four years",
 
   // GT (Grand Tourer) Cars
   "Grand Tourers (GTs) are built to cross continents at high speed in luxury without exhausting the driver",
@@ -42,6 +60,7 @@ export const FACTS = [
   "The Toyota AE86 Sprinter Trueno became the spiritual father of modern drifting thanks to Keiichi Tsuchiya and Initial D",
   "The Honda S2000's F20C engine held the highest specific output of any naturally aspirated production car for years",
   "The Mitsubishi Lancer Evolution and Subaru Impreza WRX STI turned rally homologation cars into street legends",
+  "The 1967 Toyota 2000GT was Japan's first true exotic sports car—and a custom convertible version starred in You Only Live Twice",
 
   // Old But Gold (Classics & Icons)
   "The 1954 Mercedes-Benz 300 SL 'Gullwing' was the first production car with fuel injection and upward-opening doors",
@@ -60,4 +79,5 @@ export const FACTS = [
   "The world's longest-running mass-produced car nameplate is the Chevrolet Suburban, in continuous production since 1935",
   "Most modern car horns honk in the musical key of F or F-sharp so they cut through traffic noise",
   "Airbags inflate in roughly 20 to 30 milliseconds—faster than the blink of a human eye",
+  "The very first speeding ticket in history was issued in 1896 to a driver going 8 mph in a 2 mph zone"
 ];

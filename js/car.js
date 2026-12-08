@@ -8,7 +8,7 @@ import { cars } from "./cars.js";
 import { orbyTop, orbyMain } from "./loading/orby.js";
 import { applyMats } from "./materials-store.js";
 
-const PLATFORM_URL = "models/platform.glb";
+const PLATFORM_URL = "assets/models/platform.glb";
 
 // swap look
 const FRONT_IS_POS_Z = true;

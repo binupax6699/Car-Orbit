@@ -16,11 +16,10 @@
   pointer-events: none;
 }
 
-/* colored ovals and streaks, blurred as one layer */
 .load-shapes {
   position: absolute;
   inset: -10%;
-  filter: blur(80px) saturate(120%);
+  filter: blur(80px) saturate(130%);
   pointer-events: none;
 }
 
@@ -38,7 +37,6 @@
   opacity: 0.9;
 }
 
-/* parallel diagonal bars like image 2 */
 .load-bandset {
   display: flex;
   flex-direction: column;
@@ -101,7 +99,6 @@
   transition: opacity 0.8s ease;
 }
 
-/* the list scrolls up slowly and loops */
 .load-track {
   will-change: transform;
 }
@@ -122,7 +119,7 @@
   opacity: 0.9;
 }
 
-/* WELCOME, placed to the right like the mockup */
+/* WELCOME */
 .load-welcome {
   position: absolute;
   left: 62%;
@@ -145,7 +142,6 @@
   text-shadow: 0 0 18px rgba(255, 255, 255, 0.5);
 }
 
-/* fun facts, shown in the middle until the tap */
 .load-facts {
   position: absolute;
   left: 50%;
@@ -198,7 +194,6 @@
   }
 }
 
-/* LOADING 100% at the bottom left, hidden during the facts */
 .load-status {
   position: absolute;
   left: 4.3%;
@@ -214,7 +209,6 @@
   opacity: 0;
 }
 
-/* the facts screen only shows the facts and the tap */
 #loading-screen.facts .load-heading,
 #loading-screen.facts .load-names,
 #loading-screen.facts .load-status {
@@ -229,7 +223,7 @@
   }
 }
 
-/* phone layout: everything moves up so WELCOME does not sit on the names */
+/* MOBILE */
 @media (max-width: 700px) {
   .load-heading {
     left: 8%;
