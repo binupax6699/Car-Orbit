@@ -1,4 +1,4 @@
-import { cars } from "./cars.js";
+import { cars } from "../cars.js";
 import { FACTS } from "./facts.js";
 
 const screen = document.getElementById("loading-screen");

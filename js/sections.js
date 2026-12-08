@@ -1,4 +1,4 @@
-import { orbyCorner } from "./orby.js";
+import { orbyCorner } from "./loading/orby.js";
 import { isSwapping } from "./car.js";
 
 const fade = document.getElementById("fade");

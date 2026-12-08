@@ -3,9 +3,9 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { scene, camera, renderer, frameCamera, addReflectiveFloor, reflectionHook, motionHook, focus } from './scene.js';
-import { hideLoading } from "./loading.js";
+import { hideLoading } from "./loading/loading.js";
 import { cars } from "./cars.js";
-import { orbyTop, orbyMain } from "./orby.js";
+import { orbyTop, orbyMain } from "./loading/orby.js";
 import { applyMats } from "./materials-store.js";
 
 const PLATFORM_URL = "models/platform.glb";

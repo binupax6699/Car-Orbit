@@ -1,7 +1,7 @@
 export const ORBY_COLORS = [
   "#ffb854",
   "#ff5ec9",
-  "#ff1d6c",
+  "#f53a8b",
   "#5953ff",
   "#64b7ff",
   "#ffe19c",
@@ -441,12 +441,7 @@ function makeToggle(id) {
 
 export const orbyTop = makeToggle("orby-top");
 export const orbyMain = {
-  show() {},
-  hide() {},
-  start() {},
-  stop() {},
-  reset() {},
-  setProgress(v) {
+  show() {}, hide() {}, start() {}, stop() {}, reset() {}, setProgress(v) {
     window.dispatchEvent(new CustomEvent("loadprogress", { detail: v }));
   },
 };
