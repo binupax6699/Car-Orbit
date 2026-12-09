@@ -21,6 +21,7 @@ renderer.setAnimationLoop((now) => {
   drawPreview();
 });
 
+//FPS
 const fpsElement = document.getElementById("fps-counter");
 
 let frames = 0;
