@@ -5,4 +5,5 @@ export const KEYS = {
   colors: "carorbit-prev",
   settings: "carorbit-settings",
   preset: "carorbit-custom",
+  studio: "carorbit-studio",
 };

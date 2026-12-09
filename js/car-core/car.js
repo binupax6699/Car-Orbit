@@ -2,7 +2,7 @@ import { KEYS } from "../storage/storage.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import { scene, camera, renderer, frameCamera, addReflectiveFloor, reflectionHook, motionHook, focus } from '../scene.js';
+import { scene, camera, renderer, frameCamera, addReflectiveFloor, setPlatform, reflectionHook, motionHook, focus } from '../scene.js';
 import { hideLoading } from "../loading/loading.js";
 import { cars } from "./cars.js";
 import { orbyTop, orbyMain } from "../loading/orby.js";
@@ -697,7 +697,7 @@ export async function loadModels() {
       PLATFORM_URL,
       (gltf) => {
         const box = new THREE.Box3().setFromObject(gltf.scene);
-        scene.add(gltf.scene);
+        setPlatform(gltf.scene);
         addReflectiveFloor(box);
         report("platform", 1);
         resolve();

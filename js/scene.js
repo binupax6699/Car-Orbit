@@ -16,92 +16,65 @@ export const renderer = new THREE.WebGLRenderer({
 });
 
 renderer.setSize(innerWidth, innerHeight, false);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); // in settings (PixelRatio)
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2; // in settings (Exposure)
+renderer.toneMappingExposure = 1.2;
 
 // SCENE
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 
-// HEXAGON CEILING LIGHT
-const HEX_POWER = 30;
-const HEX_RADIUS = 8;
-const HEX_COLUMNS = 5;
-const HEX_ROWS = 4.5;
-const HEX_TUBE = 0.1;
-const HEX_HEIGHT = 6;
-const HEX_ANGLE = 0;
+// LOOK
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.fog = new THREE.Fog(0x000000, 1e6, 2e6);
 
-function buildHexLight(power) {
-  const R = HEX_RADIUS;
-  const stepX = 1.5 * R;
-  const stepY = Math.sqrt(3) * R;
+let currentLook = null;
+let envTarget = null;
+let envQueued = false;
+let floorWanted = true;
+let platform = null;
+let platformWanted = true;
 
-  const edges = new Map();
-  for (let c = 0; c < HEX_COLUMNS; c++) {
-    for (let row = 0; row < HEX_ROWS; row++) {
-      const cx = c * stepX;
-      const cy = row * stepY + ((c % 2) * stepY) / 2;
-      for (let k = 0; k < 6; k++) {
-        const a1 = (k * Math.PI) / 3;
-        const a2 = ((k + 1) * Math.PI) / 3;
-        const p1 = [cx + R * Math.cos(a1), cy + R * Math.sin(a1)];
-        const p2 = [cx + R * Math.cos(a2), cy + R * Math.sin(a2)];
-        const key = [p1, p2]
-          .map((p) => Math.round(p[0] * 1000) + "," + Math.round(p[1] * 1000))
-          .sort()
-          .join("|");
-        edges.set(key, [p1, p2]);
-      }
-    }
-  }
-
-  const offsetX = ((HEX_COLUMNS - 1) * stepX) / 2;
-  const offsetY = ((HEX_ROWS - 1) * stepY + stepY / 2) / 2;
-
-  const geometry = new THREE.PlaneGeometry(1, HEX_TUBE);
-  const material = new THREE.MeshBasicMaterial({
-    color: new THREE.Color().setScalar(power),
-  });
-  const mesh = new THREE.InstancedMesh(geometry, material, edges.size);
-  mesh.frustumCulled = false;
-  const dummy = new THREE.Object3D();
-
-  let i = 0;
-  for (const [p1, p2] of edges.values()) {
-    const dx = p2[0] - p1[0];
-    const dy = p2[1] - p1[1];
-    dummy.position.set(
-      (p1[0] + p2[0]) / 2 - offsetX,
-      (p1[1] + p2[1]) / 2 - offsetY,
-      0,
-    );
-    dummy.rotation.z = Math.atan2(dy, dx);
-    dummy.scale.set(Math.hypot(dx, dy) + HEX_TUBE * 0.55, 1, 1);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(i++, dummy.matrix);
-  }
-
-  const bars = new THREE.Group();
-  bars.rotation.x = Math.PI / 2;
-  bars.add(mesh);
-
-  const holder = new THREE.Group();
-  holder.rotation.y = THREE.MathUtils.degToRad(HEX_ANGLE);
-  holder.position.y = HEX_HEIGHT;
-  holder.add(bars);
-  return holder;
+function buildEnv() {
+  envQueued = false;
+  const old = envTarget;
+  envTarget = pmrem.fromScene(currentLook.env);
+  scene.environment = envTarget.texture;
+  old?.dispose();
 }
 
-const studio = new THREE.Scene();
-studio.add(buildHexLight(HEX_POWER));
+export function refreshEnv(instant = false) {
+  if (instant) return buildEnv();
+  if (envQueued) return;
+  envQueued = true;
+  requestAnimationFrame(buildEnv);
+}
 
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(studio).texture;
+export function syncLook() {
+  const f = currentLook.fog;
+  scene.background.copy(currentLook.background);
+  scene.fog.color.copy(currentLook.background);
+  scene.fog.near = f.near;
+  scene.fog.far = f.far;
+}
 
-const hexBars = buildHexLight(3);
-scene.add(hexBars);
+export function setLook(look) {
+  if (currentLook) scene.remove(currentLook.group);
+  currentLook = look;
+  scene.add(look.group);
+  floorWanted = look.floor;
+  platformWanted = look.platform;
+  if (platform) platform.visible = platformWanted;
+  syncFloor();
+  syncLook();
+  refreshEnv(true);
+}
+
+export function setPlatform(obj) {
+  platform = obj;
+  obj.visible = platformWanted;
+  scene.add(obj);
+}
 
 // REFLECTIVE FLOOR
 const FLOOR_STRENGTH = 0.5;
@@ -111,6 +84,10 @@ const FLOOR_BLUR = 0.0015;
 
 let floorMesh = null;
 let reflectionsOn = true;
+
+function syncFloor() {
+  if (floorMesh) floorMesh.visible = reflectionsOn && floorWanted;
+}
 
 export const reflectionHook = { fn: null };
 export function addReflectiveFloor(box) {
@@ -132,6 +109,7 @@ export function addReflectiveFloor(box) {
     },
   );
 
+  floor.camera.minDistance = 0.001;
   const originalOnBeforeRender = floor.onBeforeRender;
   floor.onBeforeRender = function (renderer, scene, camera) {
     reflectionHook.fn?.(true);
@@ -164,7 +142,7 @@ export function addReflectiveFloor(box) {
   floor.position.set(center.x, FLOOR_HEIGHT, center.z);
   scene.add(floor);
   floorMesh = floor;
-  floor.visible = reflectionsOn;
+  syncFloor();
 }
 
 // CAMERA
@@ -178,7 +156,7 @@ export const camera = new THREE.PerspectiveCamera(
 camera.position.set(6, 2, 8);
 
 // BLOOM
-const BLOOM_STRENGTH = 0.3; // in settings(Bloom Strength)
+const BLOOM_STRENGTH = 0.3;
 const BLOOM_RADIUS = 1;
 const BLOOM_THRESHOLD = 1;
 
@@ -190,7 +168,7 @@ const composerTarget = new THREE.WebGLRenderTarget(innerWidth, innerHeight, {
 
 export const composer = new EffectComposer(renderer, composerTarget);
 composer.setSize(innerWidth, innerHeight);
-const renderPass = new RenderPass(scene, camera);
+export const renderPass = new RenderPass(scene, camera);
 composer.addPass(renderPass);
 
 // MOTION BLUR
@@ -501,10 +479,10 @@ function updateMotionBlur() {
   u.uStrength.value = moving ? (MB_SHUTTER * mbAmount) / dt : 0;
 
   prevViewProj.copy(currViewProj);
-  hasPrev = true; // in settings (Motion Blur)
+  hasPrev = true;
 }
 
-const bloom = new UnrealBloomPass(
+export const bloom = new UnrealBloomPass(
   new THREE.Vector2(innerWidth, innerHeight),
   BLOOM_STRENGTH,
   BLOOM_RADIUS,
@@ -524,7 +502,7 @@ controls.update();
 // FIT CAMERA
 let minCameraHeight = 0.5;
 
-export function frameCamera(carSize) {
+export function frameCamera(carSize, keepView = false) {
   camera.near = carSize / 200;
   camera.far = carSize * 100;
   camera.updateProjectionMatrix();
@@ -536,9 +514,14 @@ export function frameCamera(carSize) {
   controls.maxDistance = carSize * 3;
   minCameraHeight = carSize * 0.03;
 
-  controls.target.set(0, targetY, 0);
-  const dist = carSize * (camera.aspect >= 1 ? 1 : 3);
-  camera.position.set(dist, carSize * 0.01, 0);
+  if (keepView) {
+    camera.position.y += targetY - controls.target.y;
+    controls.target.y = targetY;
+  } else {
+    controls.target.set(0, targetY, 0);
+    const dist = carSize * (camera.aspect >= 1 ? 1 : 3);
+    camera.position.set(dist, carSize * 0.01, 0);
+  }
   controls.update();
 }
 
@@ -585,7 +568,7 @@ function centerCar() {
       i & 4 ? max.z : min.z,
     );
     corner.applyMatrix4(camera.matrixWorldInverse);
-    if (corner.z > -camera.near) return; // a corner is behind the camera
+    if (corner.z > -camera.near) return;
     corner.applyMatrix4(camera.projectionMatrix);
     lo = Math.min(lo, corner.x);
     hi = Math.max(hi, corner.x);
@@ -646,7 +629,7 @@ export function setAO(v) {
 
 export function setReflections(on) {
   reflectionsOn = on;
-  if (floorMesh) floorMesh.visible = on;
+  syncFloor();
 }
 
 // RESIZE

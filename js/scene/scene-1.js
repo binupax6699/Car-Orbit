@@ -1,0 +1,89 @@
+import * as THREE from "three";
+
+// HEXAGON CEILING LIGHT
+const HEX_POWER = 30;
+const HEX_VIEW_POWER = 3;
+const HEX_RADIUS = 8;
+const HEX_COLUMNS = 5;
+const HEX_ROWS = 4.5;
+const HEX_TUBE = 0.1;
+const HEX_HEIGHT = 6;
+const HEX_ANGLE = 0;
+
+function buildHexLight(material) {
+  const R = HEX_RADIUS;
+  const stepX = 1.5 * R;
+  const stepY = Math.sqrt(3) * R;
+
+  const edges = new Map();
+  for (let c = 0; c < HEX_COLUMNS; c++) {
+    for (let row = 0; row < HEX_ROWS; row++) {
+      const cx = c * stepX;
+      const cy = row * stepY + ((c % 2) * stepY) / 2;
+      for (let k = 0; k < 6; k++) {
+        const a1 = (k * Math.PI) / 3;
+        const a2 = ((k + 1) * Math.PI) / 3;
+        const p1 = [cx + R * Math.cos(a1), cy + R * Math.sin(a1)];
+        const p2 = [cx + R * Math.cos(a2), cy + R * Math.sin(a2)];
+        const key = [p1, p2]
+          .map((p) => Math.round(p[0] * 1000) + "," + Math.round(p[1] * 1000))
+          .sort()
+          .join("|");
+        edges.set(key, [p1, p2]);
+      }
+    }
+  }
+
+  const offsetX = ((HEX_COLUMNS - 1) * stepX) / 2;
+  const offsetY = ((HEX_ROWS - 1) * stepY + stepY / 2) / 2;
+
+  const geometry = new THREE.PlaneGeometry(1, HEX_TUBE);
+  const mesh = new THREE.InstancedMesh(geometry, material, edges.size);
+  mesh.frustumCulled = false;
+  const dummy = new THREE.Object3D();
+
+  let i = 0;
+  for (const [p1, p2] of edges.values()) {
+    const dx = p2[0] - p1[0];
+    const dy = p2[1] - p1[1];
+    dummy.position.set(
+      (p1[0] + p2[0]) / 2 - offsetX,
+      (p1[1] + p2[1]) / 2 - offsetY,
+      0,
+    );
+    dummy.rotation.z = Math.atan2(dy, dx);
+    dummy.scale.set(Math.hypot(dx, dy) + HEX_TUBE * 0.55, 1, 1);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i++, dummy.matrix);
+  }
+
+  const bars = new THREE.Group();
+  bars.rotation.x = Math.PI / 2;
+  bars.add(mesh);
+
+  const holder = new THREE.Group();
+  holder.rotation.y = THREE.MathUtils.degToRad(HEX_ANGLE);
+  holder.position.y = HEX_HEIGHT;
+  holder.add(bars);
+  return holder;
+}
+
+export function makeScene1() {
+  const envMat = new THREE.MeshBasicMaterial();
+  const viewMat = new THREE.MeshBasicMaterial();
+  const env = new THREE.Scene();
+  env.add(buildHexLight(envMat));
+
+  return {
+    group: buildHexLight(viewMat),
+    env,
+    floor: true,
+    platform: true,
+    background: new THREE.Color(0x000000),
+    fog: { near: 1e6, far: 2e6 },
+    update(color, k) {
+      envMat.color.copy(color).multiplyScalar(HEX_POWER * k);
+      viewMat.color.copy(color).multiplyScalar(HEX_VIEW_POWER * k);
+    },
+  };
+}

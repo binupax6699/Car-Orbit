@@ -141,7 +141,7 @@ input {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ORBY BUBBLE (top loading + section-switch corner) + fade to black */
+/* ORBY BUBBLE */
 .orby-top {
   position: absolute;
   top: 20px;
@@ -593,6 +593,66 @@ body.section-custom .custom-popup {
 body.section-custom .cars-btn,
 body.section-custom .car-panel {
   display: none;
+}
+
+
+/* FPS */
+#fps-counter {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 10000;
+  font-family: var(--font-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* sliders */
+
+.popup-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-2);
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--text-soft);
+}
+
+.popup-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    var(--paint, #fff) var(--val, 0%),
+    rgba(255, 255, 255, 0.18) var(--val, 0%)
+  );
+}
+
+.popup-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 16px;
+  border: 0;
+  border-radius: 50px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+.popup-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
 }
 
 /* MOBILE */

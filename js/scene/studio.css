@@ -1,0 +1,124 @@
+/* studio panel */
+.studio {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px;
+  pointer-events: none;
+  z-index: 500;
+}
+
+.studio-panel {
+  width: min(900px, 100%);
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius-panel);
+  background: rgba(20, 20, 20, 0.62);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  font-family: var(--font-2);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(300px);
+  transition:
+    transform var(--time-slow) ease,
+    opacity var(--time-slow) ease,
+    visibility var(--time-slow) ease;
+}
+
+.studio.open .studio-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.studio-cards {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  padding-right: 14px;
+  border-right: 1px solid var(--line);
+}
+
+.studio-card {
+  width: 118px;
+  aspect-ratio: 3 / 2;
+  padding: 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: rgba(24, 24, 24, 0.091);
+  cursor: pointer;
+  transition:
+    border-color var(--time-base) ease,
+    box-shadow var(--time-base) ease,
+    transform 0.3s var(--ease);
+}
+
+.studio-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.studio-card.on {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--glow-button);
+}
+
+@media (hover: hover) {
+  .studio-card:hover {
+    border-color: var(--glass-border-hover);
+    transform: scale(0.97);
+  }
+}
+
+.studio-sliders {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.studio .set-value {
+  width: 5.5em;
+}
+
+.studio .set-row.dim .set-slider {
+  opacity: 0.45;
+}
+
+/* color and kelvin bars*/
+.popup-slider.studio-grad {
+  background: var(--grad);
+}
+
+@media (max-width: 700px) {
+  .studio {
+    padding: 8px;
+  }
+
+  .studio-panel {
+    flex-direction: column;
+    border-radius: 40px;
+  }
+
+  .studio-cards {
+    padding: 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .studio-card {
+    flex: 1;
+    width: auto;
+  }
+}
