@@ -259,3 +259,13 @@ window.addEventListener("carchange", () => {
 
 showScene();
 sync();
+
+// stars tweaking in scene-3
+let lastTick = performance.now();
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min((now - lastTick) / 100, 0.1);
+  lastTick = now;
+  if (looks[state.scene]?.tick?.(dt)) refreshEnv();
+}
+requestAnimationFrame(tick);

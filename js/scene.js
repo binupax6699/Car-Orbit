@@ -511,7 +511,8 @@ export function frameCamera(carSize, keepView = false) {
 
   const targetY = carSize * 0.12;
   controls.minDistance = carSize * 0.55;
-  controls.maxDistance = carSize * 3;
+  fitSize = carSize;
+  updateZoomLimit();
   minCameraHeight = carSize * 0.03;
 
   if (keepView) {
@@ -523,6 +524,15 @@ export function frameCamera(carSize, keepView = false) {
     camera.position.set(dist, carSize * 0.01, 0);
   }
   controls.update();
+}
+
+// max zoom out
+const MAX_ZOOM = 2; 
+let fitSize = 1;
+
+function updateZoomLimit() {
+  const a = Math.max(Math.min(camera.aspect, 1), 0.4);
+  controls.maxDistance = (fitSize * MAX_ZOOM) / a;
 }
 
 // CAR CENTERING
@@ -640,6 +650,7 @@ function onResize() {
 
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  updateZoomLimit();
   renderer.setSize(w, h, false);
   composer.setSize(w, h);
 
