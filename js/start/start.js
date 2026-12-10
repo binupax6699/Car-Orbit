@@ -1,6 +1,7 @@
 import { KEYS } from "../storage/storage.js";
 import { cars } from "../car-core/cars.js";
 import { loadCar } from "../car-core/car.js";
+import { startGlows } from "../loading/glow-coolers/glows.js";
 
 const KEY = KEYS.car;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -20,18 +21,17 @@ function build() {
       <div class="start-grid" id="start-grid"></div>
     </div>`;
 
-  // the same blurred light as the loader, copied so it looks continuous
-  const bg = document.getElementById("load-shapes")?.cloneNode(true);
-  if (bg) {
-    bg.removeAttribute("id");
-    el.prepend(bg);
-  }
+  const bg = document.createElement("div");
+  bg.className = "load-shapes";
+  el.prepend(bg);
+  startGlows(bg, () => bg.isConnected);
 
   document.body.append(el);
+  startGlows(bg, () => bg.isConnected);
   return el;
 }
 
-// typed text with a blinking cursor
+// typed text
 function type(el, text, speed = 45) {
   return new Promise((resolve) => {
     let i = 0;
@@ -64,15 +64,12 @@ function renderGrid(grid, filter, onPick) {
 async function pick(id, overlay) {
   if (overlay.dataset.picked) return;
   overlay.dataset.picked = "1";
-
-
-  // the wall closes and the screen goes black
   overlay.classList.remove("wall");
   document.getElementById("start-wall").classList.remove("show");
   overlay.classList.add("black");
   await wait(600);
 
-  // "Nice pick..." on the black, then it fades before loading
+  // "Nice pick..."
   const nice = document.getElementById("start-nice");
   nice.classList.add("show");
   await type(nice, "Nice pick...", 150);
@@ -80,14 +77,12 @@ async function pick(id, overlay) {
   nice.classList.remove("show");
   await wait(400);
 
-  // stay black until the car is ready (the orby shows while it loads)
   const ready = new Promise((r) =>
     window.addEventListener("carchange", r, { once: true }),
   );
   const loading = loadCar(id, true);
   await Promise.race([ready, loading]);
 
-  // the orby leaves, then the black fades out and the car dissolves in
   await wait(350);
   overlay.classList.add("out");
   await loading;
@@ -96,7 +91,6 @@ async function pick(id, overlay) {
 }
 
 async function run() {
-  // black goes up at once, so the scene never shows under the loader
   const overlay = build();
   const intro = document.getElementById("start-intro");
   const tapEl = document.getElementById("start-tap");
@@ -146,10 +140,8 @@ async function run() {
   }
 }
 
-// start as soon as the loader is tapped, no delay
 function whenLoaded(cb) {
   window.addEventListener("loaderdone", cb, { once: true });
 }
 
-// first launch only: no saved car yet
 if (!localStorage.getItem(KEY)) whenLoaded(run);

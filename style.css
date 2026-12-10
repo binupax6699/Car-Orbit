@@ -111,6 +111,22 @@ input {
   display: none;
 }
 
+.load-blob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+#start .load-shapes {
+  transition: opacity 1s ease;
+}
+
+#start.black .load-shapes {
+  opacity: 0;
+}
+
 .orby {
   pointer-events: none;
 }
@@ -184,11 +200,10 @@ input {
 
 .orby-corner {
   position: absolute;
-  top: 20px;
+  top: 40%;
   left: 50%;
-  width: 64px;
-  height: 64px;
-  margin-left: -32px;
+  width: 120px;
+  height: 120px;
   z-index: 1000;
   opacity: 0;
   transform: scale(0.6);
@@ -203,7 +218,7 @@ input {
 }
 
 .orby-corner .orby-pct {
-  font-size: 12px;
+  font-size: 25px;
   letter-spacing: 1px;
 }
 
@@ -657,11 +672,10 @@ body.section-custom .car-panel {
 
 /* MOBILE */
 @media (max-width: 700px) {
-  .orby-top,
-  .orby-corner {
+  .orby-top{
     top: 60px;
   }
-
+  
   .section-bar {
     top: 8px;
     right: 8px;

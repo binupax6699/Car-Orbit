@@ -13,7 +13,7 @@ const PLATFORM_URL = "assets/models/platform.glb";
 // swap look
 const FRONT_IS_POS_Z = true;
 const WIRE_COLOR = 0xffffff;
-const WIRE_GLOW = 0.03;
+const WIRE_GLOW = 0.05;
 const BAND = 0.8;
 const EDGE_NOISE = 0.04;
 const DISSOLVE_CELLS = 60;
