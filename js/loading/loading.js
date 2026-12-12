@@ -1,6 +1,6 @@
 import { cars } from "../car-core/cars.js";
 import { FACTS } from "./facts.js";
-import { startGlows } from "./glow-coolers/glows.js";
+import { startGlows } from "../glow-colors/glows.js";
 
 const screen = document.getElementById("loading-screen");
 const shapes = document.getElementById("load-shapes");

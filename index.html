@@ -64,6 +64,29 @@
     <div class="car-grid" id="car-grid"></div>
   </div>
 
+  <!-- rev mode -->
+  <div id="rev">
+    <button class="menu-action rev-btn" id="rev-btn" type="button" aria-label="Rev mode" title="Rev mode">
+      <img src="icons/buttons/spido.svg" class="menu-icon default-icon" alt="Rev">
+      <img src="icons/buttons/x.svg" class="menu-icon pressed-icon" alt="Rev Close">
+    </button>
+
+    <div class="rev-tach">
+      <canvas class="rev-canvas"></canvas>
+      <span class="rev-hp">0 HP</span>
+      <span class="rev-n">N</span>
+      <span class="rev-rpm">RPM 0</span>
+    </div>
+
+    <button class="rev-engine" type="button">ENGINE</button>
+
+    <button class="rev-gas" type="button" aria-label="Gas">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="rev-msg">Engine raving or start is not yet added for this model.</div>
+  </div>
+
   <!-- customs -->
   <button class="menu-action custom-btn" id="custom-btn" type="button" aria-label="Customize" title="Customize">
     <img src="icons/buttons/paint.svg" class="menu-icon default-icon" alt="Customize">

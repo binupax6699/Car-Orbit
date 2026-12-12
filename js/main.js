@@ -7,6 +7,7 @@ import "./ui.js";
 import "./custom/custom.js";
 import "./sections.js";
 import "./start/start.js";
+import "./car-core/rev/rev.js";
 
 loadModels();
 

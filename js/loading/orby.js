@@ -1,12 +1,4 @@
-export const ORBY_COLORS = [
-  "#ffb854",
-  "#ffe19c",
-  "#ff5ec9",
-  "#f53a8b",
-  "#5953ff",
-  "#5398ff",
-  "#64b7ff",
-];
+import { COLORS } from "../glow-colors/colors.js";
 
 const SPEED = 1.8;
 
@@ -36,7 +28,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 function newSpot() {
   return {
-    color: ORBY_COLORS[Math.floor(Math.random() * ORBY_COLORS.length)],
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
     x: rnd(0.3, 0.7),
     y: rnd(0.3, 0.7),
     dx: rnd(-0.2, 0.2),
@@ -46,7 +38,6 @@ function newSpot() {
   };
 }
 
-// start at different ages so they don't fade together
 const spots = Array.from({ length: 6 }, (_, i) => {
   const s = newSpot();
   s.age = (s.life * i) / 6;
