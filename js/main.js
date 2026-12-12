@@ -22,6 +22,39 @@ renderer.setAnimationLoop((now) => {
   drawPreview();
 });
 
+// stop zoom in
+const webglCanvas = document.getElementById("webgl");
+
+window.addEventListener(
+  "wheel",
+  (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+    }
+  },
+  { passive: false },
+);
+
+["gesturestart", "gesturechange", "gestureend"].forEach((eventName) => {
+  document.addEventListener(
+    eventName,
+    (e) => {
+      e.preventDefault();
+    },
+    { passive: false },
+  );
+});
+
+webglCanvas?.addEventListener(
+  "touchstart",
+  (e) => {
+    if (e.touches.length > 1) {
+      e.preventDefault();
+    }
+  },
+  { passive: false },
+);
+
 //FPS
 const fpsElement = document.getElementById("fps-counter");
 
