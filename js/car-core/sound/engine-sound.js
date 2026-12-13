@@ -35,12 +35,13 @@ const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
 // loads the car sounds files
 export async function loadEngine(cfg) {
-  const [starter, start, idle, boostUp, boostDown] = await Promise.all([
+  const [starter, start, idle, boostUp, boostDown, stop] = await Promise.all([
     load(cfg.starter),
     load(cfg.start),
     load(cfg.idle),
     load(cfg.boostUp),
     load(cfg.boostDown),
+    load(cfg.stop),
   ]);
   return {
     starter,
@@ -48,6 +49,7 @@ export async function loadEngine(cfg) {
     idle,
     boostUp,
     boostDown,
+    stop,
     pitch: cfg.pitch ?? false,
     pitchMax: cfg.pitchMax ?? 2.2,
     idleRpm: cfg.idleRpm,
@@ -194,5 +196,21 @@ export function createEngine(s) {
     starterV = startV = idleV = boostV = null;
   }
 
-  return { pressStarter, releaseStarter, startCrank, startIdle, update, stop };
+  function shutdown() {
+    stop();
+    if (s.stop) {
+      const v = voice(s.stop);
+      v.src.start();
+    }
+  }
+
+  return {
+    pressStarter,
+    releaseStarter,
+    startCrank,
+    startIdle,
+    update,
+    stop,
+    shutdown,
+  };
 }

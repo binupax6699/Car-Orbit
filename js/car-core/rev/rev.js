@@ -109,10 +109,11 @@ function loadCar() {
   }
 }
 
-function stopEngine() {
+function stopEngine(withSound = false) {
   clearTimeout(holdT);
   clearTimeout(crankT);
-  engine?.stop();
+  if (withSound && state !== "off" && engine) engine.shutdown();
+  else engine?.stop();
   engineBtn.classList.remove("charging");
   state = "off";
   gasOn = false;
@@ -167,7 +168,7 @@ revBtn.addEventListener("click", () => setOpen(!open));
 // hold to start
 engineBtn.addEventListener("pointerdown", (e) => {
   e.preventDefault();
-  if (state !== "off") return stopEngine();
+  if (state !== "off") return stopEngine(true);
   holdStart();
   window.addEventListener("pointerup", endHold);
   window.addEventListener("pointercancel", endHold);
@@ -197,7 +198,7 @@ document.addEventListener("keydown", (e) => {
   const k = e.key.toLowerCase();
   if (k === "g") {
     if (state === "off") holdStart();
-    else stopEngine();
+    else stopEngine(true);
   }
   if (k === "w") gasDown();
 });
