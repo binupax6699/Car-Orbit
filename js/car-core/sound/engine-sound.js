@@ -85,9 +85,8 @@ function fadeOut(v, secs = 0.15) {
   } catch (e) {}
 }
 
-
 export function createEngine(s) {
-  const IDLE_UNDER_GAS = 0.25;
+  const IDLE_UNDER_GAS = 0.5;
   const SCRUB_EVERY = 0.04;
   const FALL_MARGIN = 50;
   const DUCK_HOLD = 1.0;

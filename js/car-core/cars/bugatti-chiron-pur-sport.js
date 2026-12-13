@@ -7,16 +7,15 @@ export default {
   idle:        700,   // idle rpm
   redline:     6400,  // redline rpm
   cut:         400,   // limiter drops
-  rise:        5000,  // climbs
-  fall:        6000,  // falls back
+  rise:        8000,  // climbs
+  fall:        9000,  // falls back
 
   sounds: {
     starter:   "assets/sound/stater-moter.wav",
-    start:     "assets/sound/engine/starteded.wav",
-    idle:      "assets/sound/engine/idle.wav",
-    boostUp:   "assets/sound/engine/boost-up.wav",
-    boostDown: "assets/sound/engine/boost-down.wav",
+    start:     "assets/sound/engine/bugatti/w16/starteded.wav",
+    idle:      "assets/sound/engine/bugatti/w16/idle.wav",
+    boostUp:   "assets/sound/engine/bugatti/w16/boost-up.wav",
+    boostDown: "assets/sound/engine/bugatti/w16/boost-down.wav",
     overlap:   1,
-
   },
 };
