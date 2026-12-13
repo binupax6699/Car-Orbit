@@ -2,13 +2,13 @@
 export default {
   name: "Bugatti Chiron Pur Sport",
   hp:          1479,  // peak power
-  revhp:       312,   // rev power
-  peak:        5500,  // peak power
-  idle:        700,   // idle
-  redline:     6400,  // redline
+  revhp:       312,   // peak rev power
+  peak:        5500,  // peak rpm power
+  idle:        700,   // idle rpm
+  redline:     6400,  // redline rpm
   cut:         400,   // limiter drops
-  rise:        40000, // climbs
-  fall:        30000, // falls back
+  rise:        5000,  // climbs
+  fall:        6000,  // falls back
 
   sounds: {
     starter:   "assets/sound/stater-moter.wav",
