@@ -121,7 +121,7 @@ body.rev-running .rev-engine {
 }
 
 .rev-engine.charging::before {
-  animation: rev-charge 2.1s linear forwards;
+  animation: rev-charge 0.8s linear forwards;
 }
 
 @keyframes rev-charge {

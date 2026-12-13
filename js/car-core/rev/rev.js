@@ -1,10 +1,11 @@
 import { getCarId } from "../car.js";
+import { loadEngine, createEngine } from "../sound/engine-sound.js";
+
 import ChironPurSport from "../cars/bugatti-chiron-pur-sport.js";
 
 const CARS = { "bugatti-chiron-pur-sport": ChironPurSport };
 
-const HOLD_MS = 2100;
-const CRANK_MS = 1000;
+const HOLD_MS = 800;
 const MSG_MS = 3000;
 
 // gauge geometry
@@ -50,6 +51,8 @@ let idleT = 0;
 let limitGoal = 0;
 let limitT = 0;
 
+let engine = null;
+
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 let scale = 1;
 
@@ -82,17 +85,34 @@ function setOpen(v) {
   revBtn.classList.toggle("is-open", v);
 
   if (v) {
-    spec = CARS[getCarId()] || null;
-    engineBtn.classList.toggle("unsupported", !spec);
+    loadCar();
     if (!spec) warn();
   } else {
     stopEngine();
   }
 }
 
+// load the car file and sound
+function loadCar() {
+  const id = getCarId();
+  spec = CARS[id] || null;
+  engine = null;
+  engineBtn.classList.toggle("unsupported", !spec);
+  if (spec?.sounds) {
+    loadEngine({
+      ...spec.sounds,
+      idleRpm: spec.idle,
+      redline: spec.redline,
+    }).then((s) => {
+      if (getCarId() === id) engine = createEngine(s);
+    });
+  }
+}
+
 function stopEngine() {
   clearTimeout(holdT);
   clearTimeout(crankT);
+  engine?.stop();
   engineBtn.classList.remove("charging");
   state = "off";
   gasOn = false;
@@ -102,6 +122,7 @@ function stopEngine() {
 
 function startEngine() {
   engineBtn.classList.remove("charging");
+  const crankMs = engine ? engine.startCrank() : 1000;
   state = "starting";
   rpm = 0;
   setStateClass();
@@ -110,20 +131,23 @@ function startEngine() {
     if (state !== "starting") return;
     state = "running";
     idleNow = idleGoal = spec.idle;
+    engine?.startIdle();
     setStateClass();
-  }, CRANK_MS);
+  }, crankMs);
 }
 
 function holdStart() {
   if (!spec) return warn();
   if (state !== "off") return;
   engineBtn.classList.add("charging");
+  engine?.pressStarter();
   holdT = setTimeout(startEngine, HOLD_MS);
 }
 
 function releaseStart() {
   clearTimeout(holdT);
   engineBtn.classList.remove("charging");
+  engine?.releaseStarter();
 }
 
 function gasDown() {
@@ -186,8 +210,7 @@ document.addEventListener("keyup", (e) => {
 
 window.addEventListener("carchange", () => {
   stopEngine();
-  spec = CARS[getCarId()] || null;
-  engineBtn.classList.toggle("unsupported", !spec);
+  loadCar();
 });
 
 window.addEventListener("sectionchange", (e) => {
@@ -200,7 +223,8 @@ function arcPoint(t) {
   const y = inv * inv * ARC_TOP + 2 * inv * t * ARC_CONTROL_Y + t * t * ARC_TOP;
 
   const dx = 2 * inv * (W / 2 - ARC_LEFT) + 2 * t * (ARC_RIGHT - W / 2);
-  const dy = 2 * inv * (ARC_CONTROL_Y - ARC_TOP) + 2 * t * (ARC_TOP - ARC_CONTROL_Y);
+  const dy =
+    2 * inv * (ARC_CONTROL_Y - ARC_TOP) + 2 * t * (ARC_TOP - ARC_CONTROL_Y);
   const len = Math.hypot(dx, dy);
 
   return {
@@ -216,7 +240,7 @@ function arcPoint(t) {
 function hpAt(s, r) {
   const f =
     r <= s.peak ? r / s.peak : 1 - ((r - s.peak) / (s.redline - s.peak)) * 0.3;
-  return Math.round(s.hp * Math.min(Math.max(f, 0), 1));
+  return Math.round(s.revhp * Math.min(Math.max(f, 0), 1));
 }
 
 function draw() {
@@ -316,13 +340,34 @@ function step(dt) {
   rpm = Math.min(Math.max(rpm, 0), spec.redline);
 }
 
+let errShown = false;
+
+function safe(fn, name) {
+  try {
+    fn();
+  } catch (e) {
+    if (!errShown) {
+      console.error(name + " error:", e);
+      errShown = true;
+    }
+  }
+}
+
 let last = performance.now();
 
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-  step(dt);
-  if (open) draw();
+  safe(() => step(dt), "step");
+  safe(() => {
+    if (open) draw();
+  }, "draw");
+  safe(
+    () => engine?.update(state === "running", rpm, gasOn, dt, idleNow),
+    "sound",
+  );
 }
 requestAnimationFrame(loop);
+
+loadCar();
