@@ -1,5 +1,6 @@
-import { getCarId } from "../car.js";
-import { loadEngine, createEngine } from "../sound/engine-sound.js";
+import { getCarId, getCurrentCar } from "../car.js";
+import { camera, focus } from "../../scene.js";
+import { loadEngine, createEngine, setSpatial } from "../engine/engine-sound.js";
 
 import ChironPurSport from "../cars/bugatti-chiron-pur-sport.js";
 
@@ -7,6 +8,7 @@ const CARS = { "bugatti-chiron-pur-sport": ChironPurSport };
 
 const HOLD_MS = 800;
 const MSG_MS = 3000;
+const POP_CHANCE = 0.30;
 
 // gauge geometry
 const W = 507;
@@ -39,6 +41,7 @@ let state = "off";
 let spec = null;
 let rpm = 0;
 let gasOn = false;
+let prevGas = false;
 
 let holdT = 0;
 let crankT = 0;
@@ -52,6 +55,10 @@ let limitGoal = 0;
 let limitT = 0;
 
 let engine = null;
+let soundNode = null;
+let warnedNode = false;
+
+const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
 
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 let scale = 1;
@@ -133,6 +140,7 @@ function startEngine() {
     state = "running";
     idleNow = idleGoal = spec.idle;
     engine?.startIdle();
+    fire(0.6);
     setStateClass();
   }, crankMs);
 }
@@ -210,6 +218,7 @@ document.addEventListener("keyup", (e) => {
 });
 
 window.addEventListener("carchange", () => {
+  soundNode = null;
   stopEngine();
   loadCar();
 });
@@ -341,6 +350,43 @@ function step(dt) {
   rpm = Math.min(Math.max(rpm, 0), spec.redline);
 }
 
+const _src = new THREE.Vector3();
+const _fwd = new THREE.Vector3();
+const _size = new THREE.Vector3();
+
+function updateSpatial() {
+  const car = getCurrentCar();
+  if (!car || !engine || !focus.box) return;
+
+  if (!soundNode) {
+    soundNode = car.getObjectByName("SOUND_ENGINE");
+    if (!soundNode && !warnedNode) {
+      warnedNode = true;
+      const names = [];
+      car.traverse((o) => names.push(o.name));
+      console.warn("SOUND_ENGINE not found. Names in the model:", names);
+    }
+  }
+
+  const src = soundNode
+    ? soundNode.getWorldPosition(_src)
+    : focus.box.getCenter(_src);
+
+  const size = focus.box.getSize(_size);
+  const big = Math.max(size.x, size.y, size.z);
+
+  camera.getWorldDirection(_fwd);
+  setSpatial(
+    { pos: camera.position, fwd: _fwd, up: camera.up },
+    src,
+    big * 2.5,
+  );
+}
+
+function fire(strength) {
+  engine?.pop(strength);
+}
+
 let errShown = false;
 
 function safe(fn, name) {
@@ -360,14 +406,20 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
+
   safe(() => step(dt), "step");
+
+  if (prevGas && !gasOn && state === "running" && spec) {
+    const k = clamp01((rpm - spec.idle) / (spec.redline - spec.idle));
+    if (k > 0.3 && Math.random() < POP_CHANCE) fire(k);
+  }
+  prevGas = gasOn;
+
   safe(() => {
     if (open) draw();
   }, "draw");
-  safe(
-    () => engine?.update(state === "running", rpm, gasOn, dt, idleNow),
-    "sound",
-  );
+  safe(() => engine?.update(state === "running", rpm, gasOn, dt, idleNow), "sound");
+  safe(updateSpatial, "spatial");
 }
 requestAnimationFrame(loop);
 

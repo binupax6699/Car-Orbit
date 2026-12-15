@@ -1,10 +1,73 @@
-// engine sound: one looping rpm sound
-// pitch follows the rpm
+// engine sound
 
 const AC = window.AudioContext || window.webkitAudioContext;
 const ctx = new AC();
+
 const master = ctx.createGain();
-master.connect(ctx.destination);
+const tone = ctx.createBiquadFilter();
+tone.type = "lowpass";
+tone.frequency.value = 18000;
+const volume = ctx.createGain();
+const dry = ctx.createGain();
+dry.gain.value = 0.8;
+const verb = ctx.createConvolver();
+verb.buffer = makeRoom(2.2, 2.5);
+const wet = ctx.createGain();
+wet.gain.value = 0.2;
+
+const panner = ctx.createPanner();
+panner.panningModel = "HRTF";
+panner.distanceModel = "inverse";
+panner.rolloffFactor = 1;
+
+master.connect(panner).connect(tone).connect(volume);
+volume.connect(dry).connect(ctx.destination);
+volume.connect(verb).connect(wet).connect(ctx.destination);
+
+function makeRoom(seconds, decay) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+  }
+  return buf;
+}
+
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+
+export function setSpatial(listener, source, ref) {
+  const t = ctx.currentTime;
+  const k = 0.02;
+  const l = ctx.listener;
+
+  l.positionX.setTargetAtTime(listener.pos.x, t, k);
+  l.positionY.setTargetAtTime(listener.pos.y, t, k);
+  l.positionZ.setTargetAtTime(listener.pos.z, t, k);
+  l.forwardX.setTargetAtTime(listener.fwd.x, t, k);
+  l.forwardY.setTargetAtTime(listener.fwd.y, t, k);
+  l.forwardZ.setTargetAtTime(listener.fwd.z, t, k);
+  l.upX.setTargetAtTime(listener.up.x, t, k);
+  l.upY.setTargetAtTime(listener.up.y, t, k);
+  l.upZ.setTargetAtTime(listener.up.z, t, k);
+
+  panner.positionX.setTargetAtTime(source.x, t, k);
+  panner.positionY.setTargetAtTime(source.y, t, k);
+  panner.positionZ.setTargetAtTime(source.z, t, k);
+  panner.refDistance = ref;
+
+  // far away
+  const dist = Math.hypot(
+    listener.pos.x - source.x,
+    listener.pos.y - source.y,
+    listener.pos.z - source.z,
+  );
+  const far = clamp((dist / ref - 1) / 3, 0, 1);
+  tone.frequency.setTargetAtTime(18000 - 15000 * far, t, 0.1);
+  wet.gain.setTargetAtTime(0.2 + 0.2 * far, t, 0.1);
+}
 
 ["pointerdown", "keydown", "touchend"].forEach((ev) =>
   window.addEventListener(ev, () => ctx.resume(), { capture: true }),
@@ -31,18 +94,18 @@ function load(path) {
   return cache.get(path);
 }
 
-const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
-
-// loads the car sounds files
+// loads the car sound files
 export async function loadEngine(cfg) {
-  const [starter, start, idle, boostUp, boostDown, stop] = await Promise.all([
-    load(cfg.starter),
-    load(cfg.start),
-    load(cfg.idle),
-    load(cfg.boostUp),
-    load(cfg.boostDown),
-    load(cfg.stop),
-  ]);
+  const [starter, start, idle, boostUp, boostDown, stop, pops] =
+    await Promise.all([
+      load(cfg.starter),
+      load(cfg.start),
+      load(cfg.idle),
+      load(cfg.boostUp),
+      load(cfg.boostDown),
+      load(cfg.stop),
+      cfg.pops ? load(cfg.pops) : null,
+    ]);
   return {
     starter,
     start,
@@ -50,9 +113,7 @@ export async function loadEngine(cfg) {
     boostUp,
     boostDown,
     stop,
-    pitch: cfg.pitch ?? false,
-    pitchMax: cfg.pitchMax ?? 2.2,
-    idleRpm: cfg.idleRpm,
+    pops,
     redline: cfg.redline,
     overlap: cfg.overlap ?? 0.3,
   };
@@ -152,6 +213,14 @@ export function createEngine(s) {
     if (old) fadeOut(old, 0.03);
   }
 
+  function pop(strength = 1) {
+    if (!s.pops) return;
+    const v = voice(s.pops);
+    v.g.gain.value = clamp(strength, 0, 1) * 0.9;
+    v.src.playbackRate.value = 0.9 + Math.random() * 0.2;
+    v.src.start();
+  }
+
   function update(running, rpm, gas, dt, idleNow) {
     if (!running || !idleV) return;
 
@@ -212,5 +281,6 @@ export function createEngine(s) {
     update,
     stop,
     shutdown,
+    pop,
   };
 }

@@ -10,6 +10,8 @@ export default {
   rise:        9000,  // climbs
   fall:        10000, // falls back
 
+  exhausts: ["EXHAIST1", "EXHAIST2", "EXHAIST3", "EXHAIST4"], // flames 🔥🥵
+  
   sounds: {
     starter:   "assets/sound/stater-moter.wav",
     start:     "assets/sound/engine/bugatti/w16/starteded.wav",
@@ -17,6 +19,7 @@ export default {
     boostUp:   "assets/sound/engine/bugatti/w16/boost-up.wav",
     boostDown: "assets/sound/engine/bugatti/w16/boost-down.wav",
     stop:      "assets/sound/engine/bugatti/w16/stop.wav",
+    pops:      "assets/sound/engine/bugatti/w16/pops.wav",
     overlap:   1,
   },
 };
