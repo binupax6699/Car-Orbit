@@ -1,10 +1,27 @@
+import * as THREE from "three";
+
 import { getCarId, getCurrentCar } from "../car.js";
 import { camera, focus } from "../../scene.js";
 import { loadEngine, createEngine, setSpatial } from "../engine/engine-sound.js";
 
 import ChironPurSport from "../cars/bugatti-chiron-pur-sport.js";
+import ChironSuperSport from "../cars/bugatti-chiron-super-sport.js";
+import Brouillard from "../cars/bugatti-brouillard.js";
+import LaFerrari from "../cars/ferrari-laferrari.js";
+import Revuelto from "../cars/lamborghini-revuelto.js";
+import Speedtail from "../cars/mclaren-speedtail.js";
+import Jesko from "../cars/koenigsegg-jesko.js";
 
-const CARS = { "bugatti-chiron-pur-sport": ChironPurSport };
+// car iD from cars.js -> engine file
+const CARS = {
+  "bugatti-chiron-pur-sport": ChironPurSport,
+  "bugatti-chiron-super-sport": ChironSuperSport,
+  "bugatti-brouillard": Brouillard,
+  "ferrari-laferrari": LaFerrari,
+  "lamborghini-revuelto": Revuelto,
+  "mclaren-speedtail": Speedtail,
+  "koenigsegg-jesko": Jesko,
+};
 
 const HOLD_MS = 800;
 const MSG_MS = 3000;
@@ -42,6 +59,7 @@ let spec = null;
 let rpm = 0;
 let gasOn = false;
 let prevGas = false;
+let lockT = 0;
 
 let holdT = 0;
 let crankT = 0;
@@ -160,12 +178,16 @@ function releaseStart() {
 }
 
 function gasDown() {
-  if (state !== "running") return;
+  if (state !== "running" || lockT > 0) return;
   gasOn = true;
   gasBtn.classList.add("down");
 }
 
 function gasUp() {
+  if (gasOn && spec && state === "running") {
+    const k = (rpm - spec.idle) / (limitRpm() - spec.idle);
+    if (k > 0.5) lockT = 0.35;
+  }
   gasOn = false;
   gasBtn.classList.remove("down");
 }
@@ -194,9 +216,8 @@ gasBtn.addEventListener("pointerdown", (e) => {
   gasBtn.setPointerCapture(e.pointerId);
   gasDown();
 });
-["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) =>
-  gasBtn.addEventListener(ev, gasUp),
-);
+["pointerup", "pointercancel"].forEach((ev) =>
+  gasBtn.addEventListener(ev, gasUp),);
 
 // keys: G starts and stops, W rev
 const typing = (e) => e.target.matches?.("input, textarea");
@@ -255,7 +276,7 @@ function hpAt(s, r) {
 
 function draw() {
   const progress = spec ? Math.min(Math.max(rpm / spec.redline, 0), 1) : 0;
-  const atLimit = !!spec && rpm >= spec.redline - spec.cut / 2;
+  const atLimit = !!spec && rpm >= limitRpm() - spec.cut / 2;
 
   ctx.clearRect(0, 0, W, H);
 
@@ -313,9 +334,15 @@ function draw() {
   tach.classList.toggle("limit", atLimit);
 }
 
-// engine physics: idle wobble, climb, limiter and a timed fall
+function limitRpm() {
+  return spec.softlimit ?? spec.redline;
+}
+
+// engine physics: idle wobble, go up to the soft limit, wobble it, fall
 function step(dt) {
   if (!spec) return;
+  lockT = Math.max(0, lockT - dt);
+  const limit = limitRpm();
 
   if (state === "running") {
     idleT -= dt;
@@ -326,12 +353,13 @@ function step(dt) {
     idleNow += (idleGoal - idleNow) * Math.min(dt * 8, 1);
 
     if (gasOn) {
-      if (rpm < spec.redline - spec.cut / 2) {
-        rpm += spec.rise * dt;
+      const k = clamp01((rpm - spec.idle) / (limit - spec.idle));
+      if (rpm < limit - spec.cut / 2) {
+        rpm = Math.min(rpm + spec.rise * (1 - 0.6 * k) * dt, limit);
       } else {
         limitT -= dt;
         if (limitT <= 0) {
-          limitGoal = spec.redline - Math.random() * spec.cut;
+          limitGoal = limit - Math.random() * spec.cut;
           limitT = 0.15 + Math.random() * 0.25;
         }
         rpm += (limitGoal - rpm) * Math.min(dt * 8, 1);
