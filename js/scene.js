@@ -176,7 +176,7 @@ const MB_SHUTTER = 1 / 75;
 const MB_MAX = 0.06;
 const MB_SAMPLES = matchMedia("(pointer: coarse)").matches ? 10 : 20;
 
-let mbAmount = 1;
+export let mbAmount = 1;
 
 // Ambient Occlusion
 const AO_STRENGTH = 2;
@@ -527,7 +527,7 @@ export function frameCamera(carSize, keepView = false) {
 }
 
 // max zoom out
-const MAX_ZOOM = 2; 
+const MAX_ZOOM = 2;
 let fitSize = 1;
 
 function updateZoomLimit() {

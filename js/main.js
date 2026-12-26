@@ -1,5 +1,6 @@
-import { renderer, composer, updateCamera } from "./scene.js";
 import { loadModels, updateCarAnimations } from "./car-core/car.js";
+import { renderer, composer, updateCamera } from "./scene.js";
+import { updateCinematic } from "./cinematic/cinematic.js";
 import { drawPreview } from "./settings/settings.js";
 import "./interact.js";
 import "./scene/studio.js";
@@ -18,6 +19,7 @@ renderer.setAnimationLoop((now) => {
   last = now;
   updateCarAnimations(dt);
   updateCamera();
-  composer.render();
+  const full = updateCinematic(dt);
+  if (!full) composer.render();
   drawPreview();
 });

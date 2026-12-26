@@ -134,28 +134,3 @@ webglCanvas?.addEventListener(
   },
   { passive: false },
 );
-
-//FPS
-const fpsElement = document.getElementById("fps-counter");
-
-let frames = 0;
-let lastTime = performance.now();
-
-function updateFPS() {
-  frames++;
-
-  const now = performance.now();
-
-  if (now - lastTime >= 500) {
-    const fps = Math.round((frames * 1000) / (now - lastTime));
-
-    fpsElement.textContent = `FPS: ${fps}`;
-
-    frames = 0;
-    lastTime = now;
-  }
-
-  requestAnimationFrame(updateFPS);
-}
-
-updateFPS();

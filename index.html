@@ -17,6 +17,8 @@
 
   <link rel="stylesheet" href="js/custom/custom.css">
 
+  <link rel="stylesheet" href="js/cinematic/cinematic.css">
+
   <link rel="stylesheet" href="js/car-core/rev/rev.css">
 
   <link rel="stylesheet" href="js/settings/settings.css">
@@ -33,8 +35,6 @@
 <body>
 
   <canvas id="webgl"></canvas>
-
-  <div id="fps-counter">FPS: --</div>
 
   <!-- loading screen -->
   <div id="loading-screen">
@@ -133,6 +133,7 @@
     <span class="section-slider"></span>
     <button class="section-tab active" data-section="home" type="button">HOME</button>
     <button class="section-tab" data-section="custom" type="button">CUSTOMIZE</button>
+    <button class="section-tab" data-section="cinematic" type="button">CINEMATIC</button>
   </div>
 
   <!-- fade to black between sections -->
@@ -190,6 +191,72 @@
           <img src="icons/buttons/settings-filled.svg" class="menu-icon pressed-icon" alt="Close Settings">
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- cinematic -->
+  <div class="cine">
+    <div class="cine-pov">
+      <div class="cine-hint">WASD move, Q up, E down</div>
+      <div class="cine-shot"><canvas></canvas></div>
+      <button class="cine-chip cine-full" data-a="view" type="button">Camera view (0)</button>
+    </div>
+
+    <div class="cine-time">
+      <div class="cine-bar">
+        <span class="cine-now">00:00.0</span>
+        <button type="button" data-a="prev"><img src="icons/cinematic/player-key-prev.svg" alt=""></button>
+        <button type="button" data-a="play"><img src="icons/cinematic/player-play.svg" class="i-play" alt=""><img src="icons/cinematic/player-pause.svg" class="i-pause" alt=""></button>
+        <button type="button" data-a="next"><img src="icons/cinematic/player-key-next.svg" alt=""></button>
+        <button type="button" class="cine-chip" data-a="key" title="Add key (I)"><img class="base" src="icons/cinematic/keyframe.svg" alt="Key"><img class="alt" src="icons/cinematic/keyframe-filled.svg" alt=""></button>
+        <button type="button" class="cine-chip" data-a="auto" title="Auto key"><img class="base" src="icons/cinematic/keyframe-auto.svg" alt="Auto"><img class="alt" src="icons/cinematic/keyframe-auto-filled.svg" alt=""></button>
+        <button type="button" class="cine-chip on" data-a="snap" title="Snap"><img class="base" src="icons/cinematic/magnet-off.svg" alt="Snap"><img class="alt" src="icons/cinematic/magnet.svg" alt=""></button>
+        <button type="button" class="cine-chip" data-a="smooth" title="Smooth"><img class="base" src="icons/cinematic/arrow-narrow-right.svg" alt=""><img class="alt" src="icons/cinematic/arrow-wave-right-up.svg" alt=""></button>
+        <button type="button" class="cine-chip" data-a="del" title="Delete (X)"><img src="icons/cinematic/trash-x.svg" alt=""></button>
+        <button type="button" class="cine-chip" data-a="cut" title="Cut audio (K)"><img src="icons/cinematic/cut.svg" alt=""></button>
+        <button type="button" class="cine-chip" data-a="undo" title="Undo"><img src="icons/cinematic/arrow-back-up.svg" alt=""></button>
+        <button type="button" class="cine-chip" data-a="redo" title="Redo"><img src="icons/cinematic/arrow-forward-up.svg" alt=""></button>
+        <button type="button" class="cine-chip" data-io="import" title="Import" style="margin-left:auto"><img src="icons/cinematic/arrow-bar-to-down.svg" alt="Import"></button>
+        <button type="button" class="cine-chip" data-io="export" title="Export"><img src="icons/cinematic/arrow-bar-up.svg" alt="Export"></button>
+      </div>
+
+      <canvas class="cine-canvas"></canvas>
+
+      <div class="cine-foot">
+        <button class="menu-action cine-gear" type="button" data-a="settings"><img src="icons/buttons/settings.svg" class="menu-icon default-icon" alt=""><img src="icons/buttons/settings-filled.svg" class="menu-icon pressed-icon" alt="">
+        </button>
+        <button class="cine-add" type="button" data-a="add"><img src="icons/cinematic/file-music.svg" alt="">Add Audio</button>
+        <input type="file" hidden>
+        <label>Length sec <input type="number" data-end min="1" style="flex:none;width:64px"></label>
+        <label>Volume <input type="range" class="popup-slider" data-vol min="0" max="1" step="0.05" value="1"></label>
+        <button class="cine-make" type="button" data-a="make">MAKE FOR ME</button>
+        <button class="cine-play" type="button" data-a="show"><img src="icons/cinematic/player-play.svg" alt="Play"></button>
+      </div>
+    </div>
+
+    <div class="cine-cam">
+      <div class="cine-title">Camera</div>
+      <div class="popup-sliders">
+        <div class="cine-row"><span>Lens mm</span>
+          <input type="range" class="popup-slider" data-p="lens" min="12" max="120" step="1">
+          <input type="number" data-p="lens">
+          <button type="button" class="cine-chip" data-a="lenskey"><img class="base" src="icons/cinematic/keyframe.svg" alt="Key"><img class="alt" src="icons/cinematic/keyframe-filled.svg" alt=""></button>
+        </div>
+        <div class="cine-row"><span>Roll</span>
+          <input type="range" class="popup-slider" data-p="roll" min="-180" max="180" step="1">
+          <input type="number" data-p="roll">
+        </div>
+      </div>
+
+      <div class="cine-title">Location</div>
+      <div class="cine-row"><span>X</span><input type="number" step="0.1" data-p="X"></div>
+      <div class="cine-row"><span>Y</span><input type="number" step="0.1" data-p="Y"></div>
+      <div class="cine-row"><span>Z</span><input type="number" step="0.1" data-p="Z"></div>
+
+      <div class="cine-title">Track to</div>
+      <div class="cine-row"><span>X</span><input type="number" step="0.1" data-p="aX"></div>
+      <div class="cine-row"><span>Y</span><input type="number" step="0.1" data-p="aY"></div>
+      <div class="cine-row"><span>Z</span><input type="number" step="0.1" data-p="aZ"></div>
     </div>
   </div>
 

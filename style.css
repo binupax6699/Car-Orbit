@@ -188,7 +188,7 @@ input {
 #fade {
   position: fixed;
   inset: 0;
-  background: #0000008b;
+  background: #000;
   opacity: 0;
   pointer-events: none;
   z-index: 900;
@@ -202,7 +202,7 @@ input {
 
 .orby-corner {
   position: absolute;
-  top: 400px;
+  top: 50%;
   left: 50%;
   width: 64px;
   height: 64px;
@@ -231,8 +231,8 @@ input {
   top: 20px;
   right: 20px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: 260px;
+  grid-template-columns: repeat(3, 1fr);
+  width: 360px;
   padding: 4px;
   border-radius: var(--radius-pill);
   background: var(--glass-bg);
@@ -247,7 +247,7 @@ input {
   top: 4px;
   bottom: 4px;
   left: 4px;
-  width: calc(50% - 4px);
+  width: calc((100% - 8px) / 3);
   border-radius: var(--radius-pill);
   background: var(--glass-bg-hover);
   border: 1px solid var(--glass-border-hover);
@@ -256,6 +256,25 @@ input {
 
 body.section-custom .section-slider {
   transform: translateX(100%);
+}
+
+body.section-cinematic .section-slider {
+  transform: translateX(200%);
+}
+
+body.section-cinematic .cine {
+  display: grid;
+}
+
+body.section-cinematic .top-nav-container,
+body.section-cinematic .cars-btn,
+body.section-cinematic .car-panel,
+body.section-cinematic #rev {
+  display: none;
+}
+
+body.section-cinematic #webgl {
+  transform: translate(19.2%, -22%);
 }
 
 .section-tab {
